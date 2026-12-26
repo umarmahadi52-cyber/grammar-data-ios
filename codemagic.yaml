@@ -13,6 +13,8 @@ workflows:
     scripts:
       - name: Check Xcode project
         script: |
+          echo "Checking Xcode project path..."
+          ls -la "Apple/GrammarData"
           xcodebuild -list -project "$XCODE_PROJECT"
 
       - name: Build GRAMMAR DATA for iOS
