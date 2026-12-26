@@ -19,7 +19,7 @@ workflows:
         script: |
           xcodebuild \
             -project "$XCODE_PROJECT" \
-            -scheme "GrammarData-ios" \
+            -target "GrammarData-ios" \
             -configuration Release \
             -sdk iphoneos \
             -destination 'generic/platform=iOS' \
