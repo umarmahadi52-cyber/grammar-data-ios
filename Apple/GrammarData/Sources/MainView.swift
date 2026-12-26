@@ -116,16 +116,32 @@ struct HomeView: View {
                         Button(action: onProfile) {
                             ZStack {
                                 Circle()
-                                    .fill(isDarkMode ? GDColor.darkCard : Color(hex: "E8EEF8"))
+                                    .fill(
+                                        isDarkMode
+                                        ? GDColor.darkCard
+                                        : Color(hex: "E8EEF8")
+                                    )
 
                                 Text(
-                                    String(appState.userName.trimmingCharacters(in: .whitespaces).prefix(1))
-                                        .uppercased()
-                                        .isEmpty ? "G" :
-                                        String(appState.userName.trimmingCharacters(in: .whitespaces).prefix(1)).uppercased()
+                                    String(
+                                        appState.userName
+                                            .trimmingCharacters(in: .whitespaces)
+                                            .prefix(1)
+                                    )
+                                    .uppercased()
+                                    .isEmpty ? "G" :
+                                    String(
+                                        appState.userName
+                                            .trimmingCharacters(in: .whitespaces)
+                                            .prefix(1)
+                                    ).uppercased()
                                 )
                                 .font(.system(size: 18, weight: .heavy))
-                                .foregroundStyle(isDarkMode ? GDColor.warmAmber : GDColor.deepTeal)
+                                .foregroundStyle(
+                                    isDarkMode
+                                    ? GDColor.warmAmber
+                                    : GDColor.deepTeal
+                                )
                             }
                             .frame(width: 42, height: 42)
                         }
@@ -352,10 +368,14 @@ struct HomeView: View {
                             .foregroundStyle(.white.opacity(0.8))
 
                     } else if !appState.accountNumber.isEmpty {
-                        Text(appState.accountName.isEmpty ? "Account name unavailable" : appState.accountName)
-                            .font(.system(size: 9, weight: .semibold))
-                            .foregroundStyle(.white)
-                            .lineLimit(2)
+                        Text(
+                            appState.accountName.isEmpty
+                            ? "Account name unavailable"
+                            : appState.accountName
+                        )
+                        .font(.system(size: 9, weight: .semibold))
+                        .foregroundStyle(.white)
+                        .lineLimit(2)
 
                         Text(appState.accountNumber)
                             .font(.system(size: 12, weight: .bold))
@@ -364,10 +384,14 @@ struct HomeView: View {
                             .minimumScaleFactor(0.75)
 
                         HStack {
-                            Text(appState.bankName.isEmpty ? "Paga" : appState.bankName)
-                                .font(.system(size: 9))
-                                .foregroundStyle(.white.opacity(0.78))
-                                .lineLimit(1)
+                            Text(
+                                appState.bankName.isEmpty
+                                ? "Paga"
+                                : appState.bankName
+                            )
+                            .font(.system(size: 9))
+                            .foregroundStyle(.white.opacity(0.78))
+                            .lineLimit(1)
 
                             Spacer(minLength: 2)
 
@@ -477,12 +501,26 @@ struct ServiceCard: View {
     let destination: ServiceDestination
     let dark: Bool
 
-    var body: some View {
-        NavigationLink {
+    @ViewBuilder
+    private var destinationView: some View {
+        switch destination {
+        case .data:
+            BuyDataView()
+
+        case .airtime:
+            BuyAirtimeView()
+
+        default:
             ServiceView(
                 title: title,
                 destination: destination
             )
+        }
+    }
+
+    var body: some View {
+        NavigationLink {
+            destinationView
         } label: {
             VStack(alignment: .leading, spacing: 5) {
                 Image(systemName: icon)

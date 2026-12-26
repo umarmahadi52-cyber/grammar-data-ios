@@ -12,11 +12,15 @@
 		A10000000000000000000003 /* APIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000003 /* APIClient.swift */; };
 		A10000000000000000000004 /* AuthViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000004 /* AuthViews.swift */; };
 		A10000000000000000000005 /* MainView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000005 /* MainView.swift */; };
+		A10000000000000000000006 /* BuyDataView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000008 /* BuyDataView.swift */; };
+		A10000000000000000000007 /* BuyAirtimeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000009 /* BuyAirtimeView.swift */; };
 		A11000000000000000000001 /* GrammarDataApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000001 /* GrammarDataApp.swift */; };
 		A11000000000000000000002 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000002 /* Theme.swift */; };
 		A11000000000000000000003 /* APIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000003 /* APIClient.swift */; };
 		A11000000000000000000004 /* AuthViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000004 /* AuthViews.swift */; };
 		A11000000000000000000005 /* MainView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000005 /* MainView.swift */; };
+		A11000000000000000000006 /* BuyDataView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000008 /* BuyDataView.swift */; };
+		A11000000000000000000007 /* BuyAirtimeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000009 /* BuyAirtimeView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -27,6 +31,8 @@
 		A20000000000000000000005 /* MainView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainView.swift; sourceTree = "<group>"; };
 		A20000000000000000000006 /* Info-iOS.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Info-iOS.plist"; sourceTree = "<group>"; };
 		A20000000000000000000007 /* Info-visionOS.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Info-visionOS.plist"; sourceTree = "<group>"; };
+		A20000000000000000000008 /* BuyDataView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BuyDataView.swift; sourceTree = "<group>"; };
+		A20000000000000000000009 /* BuyAirtimeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BuyAirtimeView.swift; sourceTree = "<group>"; };
 		A30000000000000000000001 /* GRAMMAR DATA.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "GRAMMAR DATA.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		A30000000000000000000002 /* GRAMMAR DATA Vision.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "GRAMMAR DATA Vision.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -40,6 +46,8 @@
 				A20000000000000000000003 /* APIClient.swift */,
 				A20000000000000000000004 /* AuthViews.swift */,
 				A20000000000000000000005 /* MainView.swift */,
+				A20000000000000000000008 /* BuyDataView.swift */,
+				A20000000000000000000009 /* BuyAirtimeView.swift */,
 			);
 			path = Sources;
 			sourceTree = "<group>";
@@ -147,6 +155,8 @@
 				A10000000000000000000003 /* APIClient.swift in Sources */,
 				A10000000000000000000004 /* AuthViews.swift in Sources */,
 				A10000000000000000000005 /* MainView.swift in Sources */,
+				A10000000000000000000006 /* BuyDataView.swift in Sources */,
+				A10000000000000000000007 /* BuyAirtimeView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -159,6 +169,8 @@
 				A11000000000000000000003 /* APIClient.swift in Sources */,
 				A11000000000000000000004 /* AuthViews.swift in Sources */,
 				A11000000000000000000005 /* MainView.swift in Sources */,
+				A11000000000000000000006 /* BuyDataView.swift in Sources */,
+				A11000000000000000000007 /* BuyAirtimeView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
