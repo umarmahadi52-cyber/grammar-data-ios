@@ -15,6 +15,7 @@ struct RootView: View {
 
     @State private var isUnlocked = false
     @State private var showFaceIDSetup = false
+    @State private var passcodeSetupComplete = false
 
     private var savedPasscode: String? {
         KeychainStore.load("grammar_data_app_passcode")
@@ -41,13 +42,14 @@ struct RootView: View {
                 }
             } else if appState.token == nil {
                 AuthView()
-            } else if savedPasscode == nil {
+            } else if savedPasscode == nil && !passcodeSetupComplete {
                 PasscodeSetupView {
                     if shouldOfferFaceID {
                         showFaceIDSetup = true
                     } else {
                         isUnlocked = true
                     }
+                    passcodeSetupComplete = true
                 }
             } else if showFaceIDSetup {
                 FaceIDSetupView {
@@ -603,18 +605,8 @@ struct PasscodeSetupView: View {
 
         if confirming {
             confirmPasscode += digit
-            if confirmPasscode.count == 4 {
-                DispatchQueue.main.async {
-                    submitPasscode()
-                }
-            }
         } else {
             firstPasscode += digit
-            if firstPasscode.count == 4 {
-                DispatchQueue.main.async {
-                    submitPasscode()
-                }
-            }
         }
     }
 
