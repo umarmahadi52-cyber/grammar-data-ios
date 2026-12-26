@@ -44,11 +44,11 @@ struct RootView: View {
                 AuthView()
             } else if savedPasscode == nil && !passcodeSetupComplete {
                 PasscodeSetupView {
-                    if shouldOfferFaceID {
-                        showFaceIDSetup = true
-                    } else {
-                        isUnlocked = true
-                    }
+                    #if os(iOS)
+                    showFaceIDSetup = true
+                    #else
+                    isUnlocked = true
+                    #endif
                     passcodeSetupComplete = true
                 }
             } else if showFaceIDSetup {
@@ -607,6 +607,10 @@ struct PasscodeSetupView: View {
             confirmPasscode += digit
         } else {
             firstPasscode += digit
+        }
+
+        if currentPasscode.count == 4 {
+            submitPasscode()
         }
     }
 
