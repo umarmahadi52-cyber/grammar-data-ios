@@ -598,6 +598,11 @@ struct PasscodeSetupView: View {
 
         if confirming {
             confirmPasscode += digit
+            if confirmPasscode.count == 4 {
+                DispatchQueue.main.async {
+                    submitPasscode()
+                }
+            }
         } else {
             firstPasscode += digit
         }
