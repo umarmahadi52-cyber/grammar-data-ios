@@ -38,11 +38,11 @@ struct RootView: View {
                 AuthView()
             } else if savedPasscode == nil {
                 PasscodeSetupView {
-                    #if os(iOS)
-                    showFaceIDSetup = true
-                    #else
-                    isUnlocked = true
-                    #endif
+                    if shouldOfferFaceID {
+                        showFaceIDSetup = true
+                    } else {
+                        isUnlocked = true
+                    }
                 }
             } else if showFaceIDSetup {
                 FaceIDSetupView {
@@ -605,6 +605,11 @@ struct PasscodeSetupView: View {
             }
         } else {
             firstPasscode += digit
+            if firstPasscode.count == 4 {
+                DispatchQueue.main.async {
+                    submitPasscode()
+                }
+            }
         }
     }
 
@@ -632,10 +637,13 @@ struct PasscodeSetupView: View {
             return
         }
 
-        KeychainStore.save(
+        guard KeychainStore.save(
             firstPasscode,
             for: "grammar_data_app_passcode"
-        )
+        ) else {
+            errorMessage = "Could not save passcode securely. Try again."
+            return
+        }
 
         onContinue()
     }

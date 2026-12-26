@@ -370,7 +370,8 @@ enum APIClient {
 
 enum KeychainStore {
 
-    static func save(_ value: String, for key: String) {
+    @discardableResult
+    static func save(_ value: String, for key: String) -> Bool {
 
         let data = Data(value.utf8)
 
@@ -395,8 +396,10 @@ enum KeychainStore {
             var newQuery = query
             newQuery.merge(attributes) { _, new in new }
 
-            SecItemAdd(newQuery as CFDictionary, nil)
+            return SecItemAdd(newQuery as CFDictionary, nil) == errSecSuccess
         }
+
+        return status == errSecSuccess
     }
 
     static func load(_ key: String) -> String? {
