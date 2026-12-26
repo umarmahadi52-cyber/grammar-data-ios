@@ -9,13 +9,6 @@ struct RootView: View {
     @AppStorage("onboarding_completed")
     private var onboardingCompleted = false
 
-    @State private var isUnlocked = false
-    @State private var passcodeSetupComplete = false
-
-    private var savedPasscode: String? {
-        KeychainStore.load("grammar_data_app_passcode")
-    }
-
     var body: some View {
         Group {
             if !onboardingCompleted {
@@ -24,24 +17,9 @@ struct RootView: View {
                 }
             } else if appState.token == nil {
                 AuthView()
-            } else if savedPasscode == nil && !passcodeSetupComplete {
-                PasscodeSetupView {
-                    isUnlocked = true
-                    passcodeSetupComplete = true
-                }
-            } else if !isUnlocked {
-                PasscodeLockView(
-                    onUnlock: {
-                        isUnlocked = true
-                    }
-                )
             } else {
                 MainView()
             }
-        }
-        .onChange(of: appState.token) { _ in
-            isUnlocked = false
-            passcodeSetupComplete = false
         }
     }
 }
@@ -359,7 +337,7 @@ struct RegisterView: View {
                                 }
                         }
 
-                        Text("Your Transaction PIN is different from your App Passcode.")
+                        Text("Your Transaction PIN is used to authorize purchases. Keep it private.")
                             .font(.system(size: 11))
                             .foregroundStyle(GDColor.muted)
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -467,7 +445,6 @@ private func authField<Content: View>(
         .clipShape(RoundedRectangle(cornerRadius: 12))
     }
 }
-
 @ViewBuilder
 private func registerField<Content: View>(
     _ title: String,
@@ -493,299 +470,3 @@ private func registerField<Content: View>(
 }
 
 
-// MARK: - PASSCODE SETUP
-
-struct PasscodeSetupView: View {
-
-    let onContinue: () -> Void
-
-    @State private var firstPasscode = ""
-    @State private var confirmPasscode = ""
-    @State private var confirming = false
-    @State private var errorMessage = ""
-    @State private var didSubmit = false
-
-    private var currentPasscode: String {
-        confirming ? confirmPasscode : firstPasscode
-    }
-
-    var body: some View {
-        passcodeLayout(
-            title: confirming ? "Confirm Passcode" : "Create App Passcode",
-            subtitle: confirming
-                ? "Enter the same 4-digit passcode again."
-                : "Create a 4-digit passcode to protect your app."
-        )
-    }
-
-    private func passcodeLayout(
-        title: String,
-        subtitle: String
-    ) -> some View {
-        ZStack {
-            GDColor.deepTeal.ignoresSafeArea()
-
-            VStack(spacing: 25) {
-
-                Spacer()
-
-                Image(systemName: "lock.shield.fill")
-                    .font(.system(size: 58))
-                    .foregroundStyle(GDColor.warmAmber)
-
-                Text(title)
-                    .font(.system(size: 23, weight: .bold))
-                    .foregroundStyle(.white)
-
-                Text(subtitle)
-                    .font(.system(size: 13))
-                    .foregroundStyle(.white.opacity(0.8))
-                    .multilineTextAlignment(.center)
-
-                passcodeDots(currentPasscode.count)
-
-                if !errorMessage.isEmpty {
-                    Text(errorMessage)
-                        .font(.system(size: 12))
-                        .foregroundStyle(GDColor.warmAmber)
-                }
-
-                keypad { digit in
-                    addDigit(digit)
-                } onDelete: {
-                    deleteDigit()
-                }
-
-                Button("CONTINUE") {
-                    submitPasscode()
-                }
-                .font(.system(size: 13, weight: .bold))
-                .foregroundStyle(GDColor.deepTeal)
-                .frame(maxWidth: .infinity)
-                .frame(height: 52)
-                .background(GDColor.warmAmber)
-                .clipShape(RoundedRectangle(cornerRadius: 14))
-                .disabled(currentPasscode.count != 4)
-
-                Spacer()
-            }
-            .padding(28)
-        }
-    }
-
-    private func addDigit(_ digit: String) {
-        guard !didSubmit, currentPasscode.count < 4 else { return }
-
-        if confirming {
-            confirmPasscode += digit
-        } else {
-            firstPasscode += digit
-        }
-
-        if currentPasscode.count == 4 {
-            if confirming {
-                didSubmit = true
-                Task { @MainActor in
-                    try? await Task.sleep(nanoseconds: 100_000_000)
-                    submitPasscode()
-                }
-            } else {
-                Task { @MainActor in
-                    try? await Task.sleep(nanoseconds: 100_000_000)
-                    submitPasscode()
-                }
-            }
-        }
-    }
-
-    private func deleteDigit() {
-        if confirming {
-            if !confirmPasscode.isEmpty {
-                confirmPasscode.removeLast()
-            }
-        } else if !firstPasscode.isEmpty {
-            firstPasscode.removeLast()
-        }
-    }
-
-    private func submitPasscode() {
-
-        if !confirming {
-            confirming = true
-            errorMessage = ""
-            return
-        }
-
-        guard firstPasscode == confirmPasscode else {
-            firstPasscode = ""
-            confirmPasscode = ""
-            confirming = false
-            didSubmit = false
-            errorMessage = "Passcodes do not match. Create it again."
-            return
-        }
-
-        guard KeychainStore.save(
-            firstPasscode,
-            for: "grammar_data_app_passcode"
-        ) else {
-            errorMessage = "Could not save passcode securely. Try again."
-            return
-        }
-
-        onContinue()
-    }
-}
-
-
-// MARK: - PASSCODE LOCK
-
-struct PasscodeLockView: View {
-
-    let onUnlock: () -> Void
-
-    @State private var enteredPasscode = ""
-    @State private var errorMessage = ""
-
-    var body: some View {
-        ZStack {
-            GDColor.deepTeal.ignoresSafeArea()
-
-            VStack(spacing: 24) {
-
-                Spacer()
-
-                Image(systemName: "lock.fill")
-                    .font(.system(size: 60))
-                    .foregroundStyle(GDColor.warmAmber)
-
-                Text("GRAMMAR DATA")
-                    .font(.system(size: 24, weight: .black))
-                    .foregroundStyle(.white)
-
-                Text("Enter your App Passcode")
-                    .font(.system(size: 14))
-                    .foregroundStyle(.white.opacity(0.8))
-
-                passcodeDots(enteredPasscode.count)
-
-                if !errorMessage.isEmpty {
-                    Text(errorMessage)
-                        .font(.system(size: 12))
-                        .foregroundStyle(GDColor.warmAmber)
-                }
-
-                keypad { digit in
-                    addDigit(digit)
-                } onDelete: {
-                    if !enteredPasscode.isEmpty {
-                        enteredPasscode.removeLast()
-                    }
-                }
-
-                Spacer()
-            }
-            .padding(28)
-        }
-    }
-
-    private func addDigit(_ digit: String) {
-
-        guard enteredPasscode.count < 4 else { return }
-
-        enteredPasscode += digit
-
-        if enteredPasscode.count == 4 {
-            verifyPasscode()
-        }
-    }
-
-    private func verifyPasscode() {
-
-        let saved = KeychainStore.load(
-            "grammar_data_app_passcode"
-        )
-
-        if enteredPasscode == saved {
-            onUnlock()
-        } else {
-            enteredPasscode = ""
-            errorMessage = "Incorrect passcode. Try again."
-        }
-    }
-
-}
-
-
-// MARK: - SHARED PASSCODE COMPONENTS
-
-private func passcodeDots(_ count: Int) -> some View {
-
-    HStack(spacing: 19) {
-        ForEach(0..<4, id: \.self) { index in
-            Circle()
-                .fill(
-                    index < count
-                    ? GDColor.warmAmber
-                    : Color.white.opacity(0.25)
-                )
-                .frame(width: 14, height: 14)
-        }
-    }
-    .padding(.vertical, 12)
-}
-
-
-private func keypad(
-    onDigit: @escaping (String) -> Void,
-    onDelete: @escaping () -> Void
-) -> some View {
-
-    let rows = [
-        ["1", "2", "3"],
-        ["4", "5", "6"],
-        ["7", "8", "9"],
-        ["", "0", "delete.left"]
-    ]
-
-    return VStack(spacing: 13) {
-
-        ForEach(0..<4, id: \.self) { row in
-
-            HStack(spacing: 25) {
-
-                ForEach(0..<3, id: \.self) { column in
-
-                    let value = rows[row][column]
-
-                    Button {
-
-                        if value == "delete.left" {
-                            onDelete()
-                        } else if !value.isEmpty {
-                            onDigit(value)
-                        }
-
-                    } label: {
-
-                        Group {
-                            if value == "delete.left" {
-                                Image(systemName: "delete.left")
-                                    .font(.system(size: 23))
-                            } else {
-                                Text(value)
-                                    .font(.system(size: 24, weight: .medium))
-                            }
-                        }
-                        .foregroundStyle(.white)
-                        .frame(width: 65, height: 55)
-                        .background(Color.white.opacity(0.10))
-                        .clipShape(RoundedRectangle(cornerRadius: 15))
-                    }
-                    .buttonStyle(.plain)
-                    .disabled(value.isEmpty)
-                }
-            }
-        }
-    }
-}
