@@ -1,0 +1,31 @@
+workflows:
+  ios-native:
+    name: GRAMMAR DATA iOS
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+
+    environment:
+      xcode: latest
+      vars:
+        XCODE_PROJECT: "Apple/GrammarData/GrammarData.xcodeproj"
+        BUNDLE_ID: "com.mahadigrammar.grammardata"
+
+    scripts:
+      - name: Check Xcode project
+        script: |
+          xcodebuild -list -project "$XCODE_PROJECT"
+
+      - name: Build GRAMMAR DATA for iOS
+        script: |
+          xcodebuild \
+            -project "$XCODE_PROJECT" \
+            -scheme GrammarData \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+    artifacts:
+      - build/Build/Products/Release-iphoneos/*.app
