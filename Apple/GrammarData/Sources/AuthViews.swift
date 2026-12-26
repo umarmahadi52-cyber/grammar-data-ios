@@ -1,5 +1,4 @@
 import SwiftUI
-import LocalAuthentication
 
 // MARK: - ROOT VIEW
 
@@ -10,28 +9,11 @@ struct RootView: View {
     @AppStorage("onboarding_completed")
     private var onboardingCompleted = false
 
-    @AppStorage("face_id_enabled")
-    private var faceIDEnabled = false
-
     @State private var isUnlocked = false
-    @State private var showFaceIDSetup = false
     @State private var passcodeSetupComplete = false
 
     private var savedPasscode: String? {
         KeychainStore.load("grammar_data_app_passcode")
-    }
-
-    private var shouldOfferFaceID: Bool {
-        #if os(iOS)
-        let context = LAContext()
-        var error: NSError?
-        return context.canEvaluatePolicy(
-            .deviceOwnerAuthenticationWithBiometrics,
-            error: &error
-        )
-        #else
-        return false
-        #endif
     }
 
     var body: some View {
@@ -44,21 +26,11 @@ struct RootView: View {
                 AuthView()
             } else if savedPasscode == nil && !passcodeSetupComplete {
                 PasscodeSetupView {
-                    #if os(iOS)
-                    showFaceIDSetup = true
-                    #else
                     isUnlocked = true
-                    #endif
                     passcodeSetupComplete = true
-                }
-            } else if showFaceIDSetup {
-                FaceIDSetupView {
-                    showFaceIDSetup = false
-                    isUnlocked = true
                 }
             } else if !isUnlocked {
                 PasscodeLockView(
-                    faceIDEnabled: shouldOfferFaceID,
                     onUnlock: {
                         isUnlocked = true
                     }
@@ -69,7 +41,6 @@ struct RootView: View {
         }
         .onChange(of: appState.token) { _ in
             isUnlocked = false
-            showFaceIDSetup = false
             passcodeSetupComplete = false
         }
     }
@@ -667,132 +638,10 @@ struct PasscodeSetupView: View {
 }
 
 
-// MARK: - FACE ID SETUP
-
-struct FaceIDSetupView: View {
-
-    @AppStorage("face_id_enabled")
-    private var faceIDEnabled = false
-
-    let onContinue: () -> Void
-
-    @State private var message = ""
-    @State private var isLoading = false
-
-    var body: some View {
-        ZStack {
-            GDColor.deepTeal.ignoresSafeArea()
-
-            VStack(spacing: 24) {
-
-                Spacer()
-
-                Image(systemName: "faceid")
-                    .font(.system(size: 85))
-                    .foregroundStyle(GDColor.warmAmber)
-
-                Text("Enable Face ID")
-                    .font(.system(size: 25, weight: .bold))
-                    .foregroundStyle(.white)
-
-                Text("Use Face ID to unlock GRAMMAR DATA securely.")
-                    .font(.system(size: 14))
-                    .foregroundStyle(.white.opacity(0.8))
-                    .multilineTextAlignment(.center)
-
-                if !message.isEmpty {
-                    Text(message)
-                        .font(.system(size: 12))
-                        .foregroundStyle(GDColor.warmAmber)
-                }
-
-                Button(action: enableFaceID) {
-                    HStack {
-                        if isLoading {
-                            ProgressView().tint(GDColor.deepTeal)
-                        }
-
-                        Text("ENABLE FACE ID")
-                            .font(.system(size: 14, weight: .bold))
-                    }
-                    .foregroundStyle(GDColor.deepTeal)
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 54)
-                    .background(GDColor.warmAmber)
-                    .clipShape(RoundedRectangle(cornerRadius: 15))
-                }
-                .disabled(isLoading)
-
-                Button("SKIP FOR NOW") {
-                    faceIDEnabled = false
-                    onContinue()
-                }
-                .font(.system(size: 13, weight: .bold))
-                .foregroundStyle(.white)
-
-                Spacer()
-            }
-            .padding(28)
-        }
-        .onAppear {
-            let context = LAContext()
-            var error: NSError?
-
-            guard context.canEvaluatePolicy(
-                .deviceOwnerAuthenticationWithBiometrics,
-                error: &error
-            ) else {
-                faceIDEnabled = false
-                onContinue()
-                return
-            }
-        }
-    }
-
-    private func enableFaceID() {
-
-        isLoading = true
-        message = ""
-
-        let context = LAContext()
-        var error: NSError?
-
-        guard context.canEvaluatePolicy(
-            .deviceOwnerAuthenticationWithBiometrics,
-            error: &error
-        ) else {
-            message = error?.localizedDescription ?? "Face ID is unavailable."
-            isLoading = false
-            return
-        }
-
-        context.evaluatePolicy(
-            .deviceOwnerAuthenticationWithBiometrics,
-            localizedReason: "Unlock GRAMMAR DATA"
-        ) { success, authenticationError in
-
-            DispatchQueue.main.async {
-
-                isLoading = false
-
-                if success {
-                    faceIDEnabled = true
-                    onContinue()
-                } else {
-                    message = authenticationError?.localizedDescription
-                        ?? "Face ID verification failed."
-                }
-            }
-        }
-    }
-}
-
-
 // MARK: - PASSCODE LOCK
 
 struct PasscodeLockView: View {
 
-    let faceIDEnabled: Bool
     let onUnlock: () -> Void
 
     @State private var enteredPasscode = ""
@@ -834,24 +683,9 @@ struct PasscodeLockView: View {
                     }
                 }
 
-                if faceIDEnabled {
-                    Button {
-                        authenticateFaceID()
-                    } label: {
-                        Label("Unlock with Face ID", systemImage: "faceid")
-                            .font(.system(size: 14, weight: .semibold))
-                            .foregroundStyle(GDColor.warmAmber)
-                    }
-                }
-
                 Spacer()
             }
             .padding(28)
-        }
-        .onAppear {
-            if faceIDEnabled {
-                authenticateFaceID()
-            }
         }
     }
 
@@ -880,35 +714,6 @@ struct PasscodeLockView: View {
         }
     }
 
-    private func authenticateFaceID() {
-
-        let context = LAContext()
-        var error: NSError?
-
-        guard context.canEvaluatePolicy(
-            .deviceOwnerAuthenticationWithBiometrics,
-            error: &error
-        ) else {
-            errorMessage = "Face ID is unavailable. Enter your passcode."
-            return
-        }
-
-        context.evaluatePolicy(
-            .deviceOwnerAuthenticationWithBiometrics,
-            localizedReason: "Unlock GRAMMAR DATA"
-        ) { success, authenticationError in
-
-            DispatchQueue.main.async {
-
-                if success {
-                    onUnlock()
-                } else {
-                    errorMessage = authenticationError?.localizedDescription
-                        ?? "Face ID failed. Enter your passcode."
-                }
-            }
-        }
-    }
 }
 
 
