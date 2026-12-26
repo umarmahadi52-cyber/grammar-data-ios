@@ -468,5 +468,3 @@ private func registerField<Content: View>(
         .clipShape(RoundedRectangle(cornerRadius: 12))
     }
 }
-
-
