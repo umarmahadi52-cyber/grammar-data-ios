@@ -22,7 +22,12 @@ struct RootView: View {
 
     private var shouldOfferFaceID: Bool {
         #if os(iOS)
-        return faceIDEnabled
+        let context = LAContext()
+        var error: NSError?
+        return context.canEvaluatePolicy(
+            .deviceOwnerAuthenticationWithBiometrics,
+            error: &error
+        )
         #else
         return false
         #endif
@@ -718,6 +723,19 @@ struct FaceIDSetupView: View {
                 Spacer()
             }
             .padding(28)
+        }
+        .onAppear {
+            let context = LAContext()
+            var error: NSError?
+
+            guard context.canEvaluatePolicy(
+                .deviceOwnerAuthenticationWithBiometrics,
+                error: &error
+            ) else {
+                faceIDEnabled = false
+                onContinue()
+                return
+            }
         }
     }
 
