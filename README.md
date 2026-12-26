@@ -28,6 +28,9 @@ The Android project and this Apple project are separate. The Android files were 
 - Onboarding
 - Login and registration
 - Keychain-backed API session token
+- 4-digit app passcode setup after authentication
+- Optional Face ID unlock on iPhone and iPad
+- Passcode-only app lock on Apple Vision Pro
 - Wallet API integration
 - Home, history, support, and profile screens
 - Shared GRAMMAR DATA design colors
