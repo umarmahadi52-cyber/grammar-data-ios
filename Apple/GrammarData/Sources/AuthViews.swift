@@ -20,6 +20,14 @@ struct RootView: View {
         KeychainStore.load("grammar_data_app_passcode")
     }
 
+    private var shouldOfferFaceID: Bool {
+        #if os(iOS)
+        return faceIDEnabled
+        #else
+        return false
+        #endif
+    }
+
     var body: some View {
         Group {
             if !onboardingCompleted {
@@ -43,11 +51,7 @@ struct RootView: View {
                 }
             } else if !isUnlocked {
                 PasscodeLockView(
-                    #if os(iOS)
-                    faceIDEnabled: faceIDEnabled,
-                    #else
-                    faceIDEnabled: false,
-                    #endif
+                    faceIDEnabled: shouldOfferFaceID,
                     onUnlock: {
                         isUnlocked = true
                     }
