@@ -25,5 +25,25 @@ workflows:
             CODE_SIGNING_ALLOWED=NO \
             build
 
+          APP_PATH=$(find "$PWD/build/Build/Products/Release-iphoneos" -name "*.app" -print -quit)
+
+          if [ -z "$APP_PATH" ]; then
+            echo "No .app product found"
+            exit 1
+          fi
+
+          rm -f "$PWD/build/GRAMMAR-DATA-iOS.app.zip"
+          ditto -ck --keepParent "$APP_PATH" "$PWD/build/GRAMMAR-DATA-iOS.app.zip"
+
+          if [ -n "${BROWSERSTACK_USERNAME:-}" ] && [ -n "${BROWSERSTACK_ACCESS_KEY:-}" ]; then
+            curl --fail --retry 3 \
+              -u "$BROWSERSTACK_USERNAME:$BROWSERSTACK_ACCESS_KEY" \
+              -F "file=@$PWD/build/GRAMMAR-DATA-iOS.app.zip" \
+              "https://api-cloud.browserstack.com/app-automate/upload"
+          else
+            echo "BrowserStack credentials are not configured; app.zip is available as an artifact."
+          fi
+
     artifacts:
       - build/Build/Products/Release-iphoneos/*.app
+      - build/*.app.zip
