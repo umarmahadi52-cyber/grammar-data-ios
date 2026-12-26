@@ -632,8 +632,10 @@ struct PasscodeSetupView: View {
         }
 
         guard firstPasscode == confirmPasscode else {
+            firstPasscode = ""
             confirmPasscode = ""
-            errorMessage = "Passcodes do not match. Try again."
+            confirming = false
+            errorMessage = "Passcodes do not match. Create it again."
             return
         }
 
