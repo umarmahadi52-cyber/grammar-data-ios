@@ -6,24 +6,22 @@ workflows:
 
     environment:
       xcode: latest
-      vars:
-        XCODE_PROJECT: "Apple/GrammarData.xcodeproj"
-        BUNDLE_ID: "com.mahadigrammar.grammardata"
 
     scripts:
       - name: Check Xcode project
         script: |
-          xcodebuild -list -project "$XCODE_PROJECT"
+          xcodebuild -list -project "Apple/GrammarData.xcodeproj"
 
       - name: Build GRAMMAR DATA for iOS
         script: |
+          mkdir -p "$PWD/build/Build/Products/Release-iphoneos"
+
           xcodebuild \
-            -project "$XCODE_PROJECT" \
+            -project "Apple/GrammarData.xcodeproj" \
             -target "GrammarData-ios" \
             -configuration Release \
             -sdk iphoneos \
-            -destination 'generic/platform=iOS' \
-            -derivedDataPath build \
+            CONFIGURATION_BUILD_DIR="$PWD/build/Build/Products/Release-iphoneos" \
             CODE_SIGNING_ALLOWED=NO \
             build
 
