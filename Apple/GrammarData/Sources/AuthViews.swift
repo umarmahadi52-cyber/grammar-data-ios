@@ -1,6 +1,5 @@
 import SwiftUI
 import LocalAuthentication
-import CryptoKit
 
 // MARK: - ROOT VIEW
 
@@ -625,7 +624,7 @@ struct PasscodeSetupView: View {
         }
 
         KeychainStore.save(
-            passcodeDigest(firstPasscode),
+            firstPasscode,
             for: "grammar_data_app_passcode"
         )
 
@@ -826,8 +825,7 @@ struct PasscodeLockView: View {
             "grammar_data_app_passcode"
         )
 
-        if enteredPasscode == saved
-            || passcodeDigest(enteredPasscode) == saved {
+        if enteredPasscode == saved {
             onUnlock()
         } else {
             enteredPasscode = ""
@@ -868,11 +866,6 @@ struct PasscodeLockView: View {
 
 
 // MARK: - SHARED PASSCODE COMPONENTS
-
-private func passcodeDigest(_ passcode: String) -> String {
-    let digest = SHA256.hash(data: Data(passcode.utf8))
-    return digest.map { String(format: "%02x", $0) }.joined()
-}
 
 private func passcodeDots(_ count: Int) -> some View {
 
