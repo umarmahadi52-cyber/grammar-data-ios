@@ -70,6 +70,7 @@ struct RootView: View {
         .onChange(of: appState.token) { _ in
             isUnlocked = false
             showFaceIDSetup = false
+            passcodeSetupComplete = false
         }
     }
 }
@@ -531,6 +532,7 @@ struct PasscodeSetupView: View {
     @State private var confirmPasscode = ""
     @State private var confirming = false
     @State private var errorMessage = ""
+    @State private var didSubmit = false
 
     private var currentPasscode: String {
         confirming ? confirmPasscode : firstPasscode
@@ -601,7 +603,7 @@ struct PasscodeSetupView: View {
     }
 
     private func addDigit(_ digit: String) {
-        guard currentPasscode.count < 4 else { return }
+        guard !didSubmit, currentPasscode.count < 4 else { return }
 
         if confirming {
             confirmPasscode += digit
@@ -610,7 +612,18 @@ struct PasscodeSetupView: View {
         }
 
         if currentPasscode.count == 4 {
-            submitPasscode()
+            if confirming {
+                didSubmit = true
+                Task { @MainActor in
+                    try? await Task.sleep(nanoseconds: 100_000_000)
+                    submitPasscode()
+                }
+            } else {
+                Task { @MainActor in
+                    try? await Task.sleep(nanoseconds: 100_000_000)
+                    submitPasscode()
+                }
+            }
         }
     }
 
@@ -636,6 +649,7 @@ struct PasscodeSetupView: View {
             firstPasscode = ""
             confirmPasscode = ""
             confirming = false
+            didSubmit = false
             errorMessage = "Passcodes do not match. Create it again."
             return
         }
