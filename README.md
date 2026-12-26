@@ -30,5 +30,7 @@ The Android project and this Apple project are separate. The Android files were 
 - Keychain-backed API session token
 - Successful login or registration opens Home directly
 - Wallet API integration
+- Data plan listing and purchase with Transaction PIN, request references, and safe handling of uncertain results
+- Airtime purchase using the Android API request contract
 - Home, history, support, and profile screens
 - Shared GRAMMAR DATA design colors

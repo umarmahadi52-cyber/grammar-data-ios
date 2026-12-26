@@ -598,17 +598,308 @@ struct ServiceView: View {
 // MARK: - History
 
 struct HistoryView: View {
-    var body: some View {
-        NavigationStack {
-            List {
-                Section("Transactions") {
-                    Text("Transaction history will be connected to transactions.php.")
-                        .foregroundStyle(GDColor.muted)
-                }
-            }
-            .navigationTitle("History")
+    @EnvironmentObject private var appState: AppState
+    @AppStorage("grammar_data_dark_mode") private var isDarkMode = false
+
+    @State private var transactions: [GDTransaction] = []
+    @State private var filter = "All"
+    @State private var loading = false
+    @State private var errorMessage = ""
+    @State private var selectedTransaction: GDTransaction?
+    @State private var showingTransactionDetails = false
+
+    private let filters = ["All", "Successful", "Pending", "Failed"]
+
+    private var filteredTransactions: [GDTransaction] {
+        guard filter != "All" else { return transactions }
+        return transactions.filter {
+            $0.status.localizedCaseInsensitiveCompare(filter) == .orderedSame
         }
     }
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    summaryCard
+                    filterSelector
+
+                    if loading && transactions.isEmpty {
+                        ProgressView("Loading transactions...")
+                            .frame(maxWidth: .infinity)
+                            .padding(32)
+                    } else if !errorMessage.isEmpty && transactions.isEmpty {
+                        errorView
+                    } else if filteredTransactions.isEmpty {
+                        emptyView
+                    } else {
+                        LazyVStack(spacing: 10) {
+                            ForEach(filteredTransactions) { transaction in
+                                transactionRow(transaction)
+                            }
+                        }
+                    }
+                }
+                .padding(18)
+            }
+            .background((isDarkMode ? GDColor.darkPage : GDColor.pageLight).ignoresSafeArea())
+            .navigationTitle("History")
+            .toolbar {
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Button {
+                        Task { await loadTransactions() }
+                    } label: {
+                        Image(systemName: "arrow.clockwise")
+                    }
+                    .disabled(loading)
+                }
+            }
+            .refreshable {
+                await loadTransactions()
+            }
+            .task {
+                await loadTransactions()
+            }
+            .alert("Transaction Details", isPresented: $showingTransactionDetails) {
+                Button("Close", role: .cancel) {}
+            } message: {
+                Text(transactionDetails)
+            }
+        }
+    }
+
+    private var summaryCard: some View {
+        HStack {
+            VStack(alignment: .leading, spacing: 5) {
+                Text("TOTAL TRANSACTIONS")
+                    .font(.system(size: 10, weight: .bold))
+                    .tracking(0.8)
+                    .foregroundStyle(.white.opacity(0.78))
+                Text("\(transactions.count)")
+                    .font(.system(size: 28, weight: .heavy))
+                    .foregroundStyle(.white)
+            }
+            Spacer()
+            Image(systemName: "clock.arrow.circlepath")
+                .font(.system(size: 32, weight: .medium))
+                .foregroundStyle(GDColor.warmAmber)
+        }
+        .padding(18)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(GDColor.deepTeal)
+        .clipShape(RoundedRectangle(cornerRadius: 18))
+    }
+
+    private var filterSelector: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                ForEach(filters, id: \.self) { option in
+                    Button {
+                        filter = option
+                    } label: {
+                        Text(option)
+                            .font(.system(size: 12, weight: .semibold))
+                            .foregroundStyle(filter == option ? .white : GDColor.muted)
+                            .padding(.horizontal, 13)
+                            .padding(.vertical, 9)
+                            .background(filter == option ? GDColor.deepTeal : historyCardColor)
+                            .clipShape(Capsule())
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+    }
+
+    private var errorView: some View {
+        VStack(spacing: 10) {
+            Image(systemName: "wifi.exclamationmark")
+                .font(.system(size: 30))
+                .foregroundStyle(GDColor.warmAmber)
+            Text(errorMessage)
+                .font(.system(size: 13))
+                .foregroundStyle(historyTextColor)
+                .multilineTextAlignment(.center)
+            Button("Try Again") {
+                Task { await loadTransactions() }
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(GDColor.deepTeal)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(24)
+        .background(historyCardColor)
+        .clipShape(RoundedRectangle(cornerRadius: 16))
+    }
+
+    private var emptyView: some View {
+        VStack(spacing: 9) {
+            Image(systemName: "clock")
+                .font(.system(size: 38))
+                .foregroundStyle(GDColor.deepTeal)
+            Text("No Transactions Found")
+                .font(.system(size: 16, weight: .bold))
+                .foregroundStyle(historyTextColor)
+            Text("Your wallet activity will appear here.")
+                .font(.system(size: 12))
+                .foregroundStyle(GDColor.muted)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(28)
+        .background(historyCardColor)
+        .clipShape(RoundedRectangle(cornerRadius: 16))
+    }
+
+    private func transactionRow(_ transaction: GDTransaction) -> some View {
+        Button {
+            selectedTransaction = transaction
+            showingTransactionDetails = true
+        } label: {
+            HStack(spacing: 11) {
+                Image(systemName: "nairasign.circle.fill")
+                    .font(.system(size: 32))
+                    .foregroundStyle(GDColor.deepTeal)
+
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(transaction.description.isEmpty
+                         ? transaction.type.replacingOccurrences(of: "_", with: " ").uppercased()
+                         : transaction.description)
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(historyTextColor)
+                        .lineLimit(1)
+                    Text(transaction.createdAt)
+                        .font(.system(size: 10))
+                        .foregroundStyle(GDColor.muted)
+                    Text(transaction.reference)
+                        .font(.system(size: 9))
+                        .foregroundStyle(GDColor.muted)
+                        .lineLimit(1)
+                }
+
+                Spacer(minLength: 4)
+
+                VStack(alignment: .trailing, spacing: 5) {
+                    Text("₦\(transaction.amount)")
+                        .font(.system(size: 13, weight: .bold))
+                        .foregroundStyle(historyTextColor)
+                    Text(transaction.status.capitalized)
+                        .font(.system(size: 10, weight: .bold))
+                        .foregroundStyle(statusColor(transaction.status))
+                }
+            }
+            .padding(13)
+            .background(historyCardColor)
+            .clipShape(RoundedRectangle(cornerRadius: 14))
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var historyCardColor: Color {
+        isDarkMode ? GDColor.darkCard : GDColor.cardWhite
+    }
+
+    private var historyTextColor: Color {
+        isDarkMode ? .white : GDColor.ink
+    }
+
+    private var transactionDetails: String {
+        guard let transaction = selectedTransaction else { return "" }
+        var details = [
+            "Type: \(transaction.description.isEmpty ? transaction.type : transaction.description)",
+            "Amount: ₦\(transaction.amount)",
+            "Status: \(transaction.status.capitalized)",
+            "Date: \(transaction.createdAt)",
+            "Reference: \(transaction.reference)"
+        ]
+        if !transaction.serviceNetwork.isEmpty { details.append("Network: \(transaction.serviceNetwork)") }
+        if !transaction.recipient.isEmpty { details.append("Recipient: \(transaction.recipient)") }
+        if !transaction.packageName.isEmpty { details.append("Plan: \(transaction.packageName)") }
+        if !transaction.dataSize.isEmpty { details.append("Data: \(transaction.dataSize)") }
+        if !transaction.validity.isEmpty { details.append("Validity: \(transaction.validity)") }
+        return details.joined(separator: "\n")
+    }
+
+    private func statusColor(_ status: String) -> Color {
+        switch status.lowercased() {
+        case "successful": return Color(hex: "21865A")
+        case "failed": return Color(hex: "D64B4B")
+        default: return Color(hex: "D18A24")
+        }
+    }
+
+    @MainActor
+    private func loadTransactions() async {
+        guard !loading else { return }
+        guard let token = appState.token, !token.isEmpty else {
+            errorMessage = "Your session has expired. Please log in again."
+            return
+        }
+
+        loading = true
+        errorMessage = ""
+        defer { loading = false }
+
+        do {
+            guard let url = URL(string: "https://api.grammardata.com.ng/transactions.php") else {
+                throw APIError.invalidURL
+            }
+            var request = URLRequest(url: url)
+            request.httpMethod = "GET"
+            request.timeoutInterval = 20
+            request.setValue("application/json", forHTTPHeaderField: "Accept")
+            request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+
+            let (data, response) = try await URLSession.shared.data(for: request)
+            guard let http = response as? HTTPURLResponse else {
+                throw APIError.invalidResponse
+            }
+            guard 200..<300 ~= http.statusCode else {
+                throw APIError.server
+            }
+            guard let json = try JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+                throw APIError.invalidResponse
+            }
+            guard json["success"] as? Bool == true else {
+                throw APIError.message(json["message"] as? String ?? "Unable to load transactions.")
+            }
+
+            let rows = json["transactions"] as? [[String: Any]] ?? []
+            transactions = rows.compactMap { row in
+                guard let reference = row["reference"] as? String,
+                      !reference.isEmpty else { return nil }
+                return GDTransaction(
+                    reference: reference,
+                    type: row["type"] as? String ?? "",
+                    amount: String(describing: row["amount"] ?? "0"),
+                    status: row["status"] as? String ?? "",
+                    description: row["description"] as? String ?? "",
+                    serviceNetwork: row["service_network"] as? String ?? "",
+                    recipient: row["recipient"] as? String ?? "",
+                    packageName: row["package_name"] as? String ?? "",
+                    dataSize: row["data_size"] as? String ?? "",
+                    validity: row["validity"] as? String ?? "",
+                    createdAt: row["created_at"] as? String ?? ""
+                )
+            }
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+}
+
+private struct GDTransaction: Identifiable {
+    var id: String { reference }
+    let reference: String
+    let type: String
+    let amount: String
+    let status: String
+    let description: String
+    let serviceNetwork: String
+    let recipient: String
+    let packageName: String
+    let dataSize: String
+    let validity: String
+    let createdAt: String
 }
 
 

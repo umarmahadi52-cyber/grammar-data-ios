@@ -27,6 +27,13 @@ struct BuyDataView: View {
     @State private var loading = false
     @State private var errorMessage = ""
     @State private var selectedPackageID: Int?
+    @State private var phone = ""
+    @State private var transactionPIN = ""
+    @State private var purchasing = false
+    @State private var purchaseNeedsHistoryCheck = false
+    @State private var purchaseAlertTitle = ""
+    @State private var purchaseAlertMessage = ""
+    @State private var showingPurchaseAlert = false
 
     private let networks = ["MTN", "Airtel", "Glo", "9mobile"]
 
@@ -51,6 +58,27 @@ struct BuyDataView: View {
         }
     }
 
+    private var selectedPackage: GDDataPackage? {
+        filteredPackages.first { $0.id == selectedPackageID }
+    }
+
+    private var canPurchaseSelectedPlan: Bool {
+        normalizedPhone(phone).count == 11 && transactionPIN.count == 4
+    }
+
+    private var purchaseButtonTitle: String {
+        if purchasing {
+            return "Processing Purchase..."
+        }
+        guard let selectedPackage else {
+            return "Buy Data"
+        }
+        let planName = selectedPackage.dataSize.isEmpty
+            ? selectedPackage.packageName
+            : selectedPackage.dataSize
+        return "Buy \(planName) - ₦\(selectedPackage.price)"
+    }
+
     // MARK: Body
 
     var body: some View {
@@ -58,6 +86,8 @@ struct BuyDataView: View {
             VStack(alignment: .leading, spacing: 20) {
 
                 header
+
+                purchaseDetails
 
                 networkSelector
 
@@ -69,10 +99,50 @@ struct BuyDataView: View {
         .background(pageColor.ignoresSafeArea())
         .navigationTitle("Buy Data")
         .navigationBarTitleDisplayMode(.inline)
+        .alert(purchaseAlertTitle, isPresented: $showingPurchaseAlert) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(purchaseAlertMessage)
+        }
         .task {
             if packages.isEmpty {
                 await loadPackages()
             }
+        }
+    }
+
+    private var purchaseDetails: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("PURCHASE DETAILS")
+                .font(.system(size: 11, weight: .heavy))
+                .tracking(0.8)
+                .foregroundStyle(GDColor.muted)
+
+            TextField("Phone number (11 digits or 234...)", text: $phone)
+                .keyboardType(.phonePad)
+                .textContentType(.telephoneNumber)
+                .padding(14)
+                .background(cardColor)
+                .clipShape(RoundedRectangle(cornerRadius: 12))
+                .onChange(of: phone) { newValue in
+                    let digits = String(newValue.filter(\.isNumber).prefix(13))
+                    if digits != newValue {
+                        phone = digits
+                    }
+                }
+
+            SecureField("4-digit Transaction PIN", text: $transactionPIN)
+                .keyboardType(.numberPad)
+                .textContentType(.oneTimeCode)
+                .padding(14)
+                .background(cardColor)
+                .clipShape(RoundedRectangle(cornerRadius: 12))
+                .onChange(of: transactionPIN) { newValue in
+                    let digits = String(newValue.filter(\.isNumber).prefix(4))
+                    if digits != newValue {
+                        transactionPIN = digits
+                    }
+                }
         }
     }
 
@@ -190,12 +260,52 @@ struct BuyDataView: View {
                 }
             }
 
-            Text("Select a data plan to view it. Purchase functionality will be added next.")
-                .font(.system(size: 11))
-                .foregroundStyle(GDColor.muted)
-                .multilineTextAlignment(.center)
-                .frame(maxWidth: .infinity)
-                .padding(.top, 5)
+            if let selectedPackage {
+                Button {
+                    Task {
+                        await purchase(selectedPackage)
+                    }
+                } label: {
+                    HStack {
+                        if purchasing {
+                            ProgressView()
+                                .tint(GDColor.warmAmber)
+                        }
+                        Text(purchaseButtonTitle)
+                            .font(.system(size: 15, weight: .heavy))
+                    }
+                    .foregroundStyle(GDColor.warmAmber)
+                    .frame(maxWidth: .infinity)
+                    .padding(15)
+                    .background(GDColor.deepTeal)
+                    .clipShape(RoundedRectangle(cornerRadius: 13))
+                }
+                .disabled(purchasing || purchaseNeedsHistoryCheck || !canPurchaseSelectedPlan)
+                .opacity(canPurchaseSelectedPlan && !purchaseNeedsHistoryCheck ? 1 : 0.6)
+
+                if !canPurchaseSelectedPlan && !purchaseNeedsHistoryCheck {
+                    Text("Enter a valid phone number and 4-digit Transaction PIN to continue.")
+                        .font(.system(size: 11))
+                        .foregroundStyle(GDColor.muted)
+                        .multilineTextAlignment(.center)
+                        .frame(maxWidth: .infinity)
+                }
+            } else {
+                Text("Enter your phone number and Transaction PIN, then select a plan.")
+                    .font(.system(size: 11))
+                    .foregroundStyle(GDColor.muted)
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity)
+                    .padding(.top, 5)
+            }
+
+            if purchaseNeedsHistoryCheck {
+                Text("This request may still be processing. Check Transaction History before trying again.")
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(GDColor.warmAmber)
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity)
+            }
         }
     }
 
@@ -344,6 +454,123 @@ struct BuyDataView: View {
         default:
             return "simcard"
         }
+    }
+
+    // MARK: Purchase Data
+
+    @MainActor
+    private func purchase(_ item: GDDataPackage) async {
+        guard !purchasing, !purchaseNeedsHistoryCheck else { return }
+
+        guard canPurchaseSelectedPlan else {
+            purchaseAlertTitle = "Check Purchase Details"
+            purchaseAlertMessage = "Enter a valid 11-digit phone number and your 4-digit Transaction PIN."
+            showingPurchaseAlert = true
+            return
+        }
+
+        guard let token = appState.token, !token.isEmpty else {
+            purchaseAlertTitle = "Session Expired"
+            purchaseAlertMessage = "Please log in again before buying data."
+            showingPurchaseAlert = true
+            return
+        }
+
+        purchasing = true
+        defer { purchasing = false }
+
+        let requestReference = "GD" + UUID().uuidString
+            .replacingOccurrences(of: "-", with: "")
+            .uppercased()
+        let body: [String: Any] = [
+            "package_id": item.id,
+            "phone": normalizedPhone(phone),
+            "transaction_pin": transactionPIN,
+            "request_ref": requestReference
+        ]
+
+        do {
+            guard let url = URL(string: "https://api.grammardata.com.ng/buy_data.php") else {
+                throw APIError.invalidURL
+            }
+
+            var request = URLRequest(url: url)
+            request.httpMethod = "POST"
+            request.timeoutInterval = 60
+            request.setValue("application/json", forHTTPHeaderField: "Accept")
+            request.setValue("application/json; charset=utf-8", forHTTPHeaderField: "Content-Type")
+            request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+            request.httpBody = try JSONSerialization.data(withJSONObject: body)
+
+            let (data, response) = try await URLSession.shared.data(for: request)
+            guard let http = response as? HTTPURLResponse else {
+                throw APIError.invalidResponse
+            }
+            guard let json = try JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+                throw APIError.invalidResponse
+            }
+
+            let success = json["success"] as? Bool ?? false
+            let status = (json["status"] as? String ?? (success ? "pending" : "failed"))
+                .lowercased()
+            let message = json["message"] as? String
+                ?? "Purchase request returned HTTP \(http.statusCode)."
+            let reference = json["reference"] as? String ?? requestReference
+
+            if status == "pending" {
+                purchaseNeedsHistoryCheck = true
+                transactionPIN = ""
+                purchaseAlertTitle = "Purchase Processing"
+                purchaseAlertMessage = "\(safePurchaseMessage(message, fallback: "Your request is processing.")) Check Transaction History before submitting again.\nReference: \(reference)"
+            } else if success && status == "successful" {
+                transactionPIN = ""
+                purchaseAlertTitle = "Purchase Successful"
+                purchaseAlertMessage = "\(safePurchaseMessage(message, fallback: "Your data purchase was successful."))\nReference: \(reference)"
+                do {
+                    try await appState.refreshWallet()
+                } catch {
+                    purchaseAlertMessage += "\n\nWallet balance could not be refreshed: \(error.localizedDescription)"
+                }
+            } else {
+                transactionPIN = ""
+                purchaseAlertTitle = "Purchase Failed"
+                purchaseAlertMessage = safePurchaseMessage(
+                    message,
+                    fallback: "Purchase failed. Please verify the details and try again."
+                )
+            }
+            showingPurchaseAlert = true
+        } catch {
+            purchaseNeedsHistoryCheck = true
+            transactionPIN = ""
+            purchaseAlertTitle = "Check Transaction History"
+            purchaseAlertMessage = "We could not confirm the final result. Check Transaction History before trying again. \(error.localizedDescription)"
+            showingPurchaseAlert = true
+        }
+    }
+
+    private func normalizedPhone(_ value: String) -> String {
+        let digits = value.filter(\.isNumber)
+        if digits.hasPrefix("234"), digits.count >= 13 {
+            return "0" + digits.dropFirst(3)
+        }
+        if digits.hasPrefix("0") {
+            return digits
+        }
+        if digits.count == 10 {
+            return "0" + digits
+        }
+        return digits
+    }
+
+    private func safePurchaseMessage(_ message: String, fallback: String) -> String {
+        guard !message.localizedCaseInsensitiveContains("<html"),
+              !message.localizedCaseInsensitiveContains("exception"),
+              message.count <= 180,
+              !message.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            return fallback
+        }
+        return message
     }
 
     // MARK: Load Packages From Server

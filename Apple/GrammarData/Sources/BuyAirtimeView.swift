@@ -183,7 +183,7 @@ struct BuyAirtimeView: View {
             .background(cardColor)
             .clipShape(RoundedRectangle(cornerRadius: 13))
 
-            Text("Minimum ₦50 — Maximum ₦50,000")
+            Text("Minimum ₦50 — Maximum ₦50,000 (whole naira only)")
                 .font(.system(size: 11))
                 .foregroundStyle(GDColor.muted)
 
@@ -356,10 +356,10 @@ struct BuyAirtimeView: View {
               airtimeAmount >= 50,
               airtimeAmount <= 50000,
               airtimeAmount.isFinite,
-              abs(airtimeAmount * 100 - (airtimeAmount * 100).rounded()) < 0.000001 else {
+              airtimeAmount.rounded() == airtimeAmount else {
             showMessage(
                 "Invalid amount",
-                "Enter an amount between ₦50 and ₦50,000."
+                "Enter a whole-naira amount between ₦50 and ₦50,000."
             )
             return
         }
@@ -378,7 +378,7 @@ struct BuyAirtimeView: View {
         }
 
         // Create one unique reference for this purchase attempt.
-        let requestRef = "GD" + UUID()
+        let requestRef = "GDAT" + UUID()
             .uuidString
             .replacingOccurrences(of: "-", with: "")
             .uppercased()
@@ -393,10 +393,9 @@ struct BuyAirtimeView: View {
             let body: [String: Any] = [
                 "network": selectedNetwork,
                 "phone": cleanPhone,
-                "amount": airtimeAmount,
+                "amount": Int(airtimeAmount),
                 "transaction_pin": transactionPIN,
-                "request_ref": requestRef,
-                "platform": "ios"
+                "request_ref": requestRef
             ]
 
             var request = URLRequest(url: url)
@@ -458,8 +457,9 @@ struct BuyAirtimeView: View {
                 return
             }
 
+            let accepted = json["success"] as? Bool ?? false
             let status = (
-                json["status"] as? String ?? "failed"
+                json["status"] as? String ?? (accepted ? "pending" : "failed")
             ).lowercased()
 
             let message = json["message"] as? String
