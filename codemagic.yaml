@@ -25,25 +25,29 @@ workflows:
             CODE_SIGNING_ALLOWED=NO \
             build
 
-          APP_PATH=$(find "$PWD/build/Build/Products/Release-iphoneos" -name "*.app" -print -quit)
+      - name: Build iOS Simulator app
+        script: |
+          SIMULATOR_BUILD_DIR="$PWD/build/Build/Products/Release-iphonesimulator"
+          mkdir -p "$SIMULATOR_BUILD_DIR"
+
+          xcodebuild \
+            -project "Apple/GrammarData.xcodeproj" \
+            -target "GrammarData-iOS" \
+            -configuration Release \
+            -sdk iphonesimulator \
+            CONFIGURATION_BUILD_DIR="$SIMULATOR_BUILD_DIR" \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+          APP_PATH=$(find "$SIMULATOR_BUILD_DIR" -name "*.app" -print -quit)
 
           if [ -z "$APP_PATH" ]; then
-            echo "No .app product found"
+            echo "No iOS Simulator .app product found"
             exit 1
           fi
 
-          rm -f "$PWD/build/GRAMMAR-DATA-iOS.app.zip"
-          ditto -ck --keepParent "$APP_PATH" "$PWD/build/GRAMMAR-DATA-iOS.app.zip"
-
-          if [ -n "${BROWSERSTACK_USERNAME:-}" ] && [ -n "${BROWSERSTACK_ACCESS_KEY:-}" ]; then
-            curl --fail --retry 3 \
-              -u "$BROWSERSTACK_USERNAME:$BROWSERSTACK_ACCESS_KEY" \
-              -F "file=@$PWD/build/GRAMMAR-DATA-iOS.app.zip" \
-              "https://api-cloud.browserstack.com/app-automate/upload"
-          else
-            echo "BrowserStack credentials are not configured; app.zip is available as an artifact."
-          fi
+          ditto -ck --keepParent "$APP_PATH" "$PWD/build/GRAMMAR-DATA-iOS-Simulator.app.zip"
 
     artifacts:
       - build/Build/Products/Release-iphoneos/*.app
-      - build/*.app.zip
+      - build/GRAMMAR-DATA-iOS-Simulator.app.zip
