@@ -7,14 +7,14 @@ workflows:
     environment:
       xcode: latest
       vars:
-        XCODE_PROJECT: "Apple/GrammarData/GrammarData.xcodeproj"
+        XCODE_PROJECT: "Apple/GrammarData.xcodeproj"
         BUNDLE_ID: "com.mahadigrammar.grammardata"
 
     scripts:
       - name: Check Xcode project
         script: |
-          echo "Checking Xcode project path..."
-          ls -la "Apple/GrammarData"
+          echo "Checking Xcode project..."
+          ls -la Apple
           xcodebuild -list -project "$XCODE_PROJECT"
 
       - name: Build GRAMMAR DATA for iOS
