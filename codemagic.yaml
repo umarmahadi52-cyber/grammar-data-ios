@@ -13,15 +13,13 @@ workflows:
     scripts:
       - name: Check Xcode project
         script: |
-          echo "Checking Xcode project..."
-          ls -la Apple
           xcodebuild -list -project "$XCODE_PROJECT"
 
       - name: Build GRAMMAR DATA for iOS
         script: |
           xcodebuild \
             -project "$XCODE_PROJECT" \
-            -scheme GrammarData \
+            -scheme "GrammarData-ios" \
             -configuration Release \
             -sdk iphoneos \
             -destination 'generic/platform=iOS' \
