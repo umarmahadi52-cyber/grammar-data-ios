@@ -29,6 +29,9 @@
     <key>NSFaceIDUsageDescription</key>
     <string>GRAMMAR DATA uses Face ID to securely authorize your data and airtime purchases.</string>
 
+    <key>NSContactsUsageDescription</key>
+    <string>GRAMMAR DATA uses contacts so you can choose a phone number for purchases.</string>
+
     <key>UILaunchScreen</key>
     <dict/>
 
