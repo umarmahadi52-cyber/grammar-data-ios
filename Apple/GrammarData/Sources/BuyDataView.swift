@@ -380,7 +380,7 @@ struct BuyDataView: View {
                     )
                     .keyboardType(.phonePad)
                     .textContentType(.telephoneNumber)
-                    .onChange(of: phone) { _, _ in
+                    .onChange(of: phone) { _ in
                         updateDetectedNetwork()
                     }
                 }
