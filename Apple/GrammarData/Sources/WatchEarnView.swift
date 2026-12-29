@@ -109,7 +109,7 @@ private enum WatchEarnAPI {
 #if os(iOS) && canImport(GoogleMobileAds)
 @MainActor
 private final class WatchEarnAdManager: NSObject, ObservableObject, FullScreenContentDelegate {
-    private static let testRewardedAdUnitID = "ca-app-pub-3940256099942544/1712485313"
+    private static let testRewardedAdUnitID = "ca-app-pub-6733666576789693/3889321577"
 
     private var rewardedAd: RewardedAd?
     private var rewardHandler: ((Int) -> Void)?
