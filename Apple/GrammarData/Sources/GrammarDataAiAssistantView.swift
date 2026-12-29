@@ -125,8 +125,8 @@ struct GrammarDataAiAssistantView: View {
     private var suggestionBar: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
-                ForEach(suggestions, id: \.self) { suggestion in
-                    Button(suggestion.0) { send(suggestion.1) }
+                ForEach(suggestions.indices, id: \.self) { index in
+                    Button(suggestions[index].0) { send(suggestions[index].1) }
                         .font(.system(size: 11, weight: .semibold))
                         .foregroundStyle(AssistantPalette.teal)
                         .padding(.horizontal, 12)
