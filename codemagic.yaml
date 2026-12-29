@@ -1,4 +1,46 @@
 workflows:
+  ios-signed:
+    name: GRAMMAR DATA iOS Signed / TestFlight
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+
+    environment:
+      xcode: latest
+      groups:
+        - app_store_credentials
+      vars:
+        BUNDLE_ID: com.mahadigrammar.grammardata.ios
+
+    ios_signing:
+      distribution_type: app_store
+      bundle_identifier: com.mahadigrammar.grammardata.ios
+
+    scripts:
+      - name: Check Xcode project
+        script: |
+          xcodebuild -list -project "Apple/GrammarData.xcodeproj"
+
+      - name: Fetch Apple signing files
+        script: |
+          app-store-connect fetch-signing-files "$BUNDLE_ID" --type IOS_APP_STORE --create
+
+      - name: Configure Xcode signing
+        script: |
+          xcode-project use-profiles
+
+      - name: Build signed IPA
+        script: |
+          xcode-project build-ipa \
+            --project "Apple/GrammarData.xcodeproj" \
+            --scheme "GrammarData-iOS" \
+            --config Release \
+            --ipa-directory "$PWD/build/ios/ipa" \
+            --export-method app-store
+
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+
   ios-native:
     name: GRAMMAR DATA iOS
     max_build_duration: 60
