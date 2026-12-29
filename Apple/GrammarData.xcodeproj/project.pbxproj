@@ -19,6 +19,8 @@
 		A10000000000000000000010 /* GrammarDataSound.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000012 /* GrammarDataSound.swift */; };
 		A10000000000000000000011 /* NetworkLogo.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000013 /* NetworkLogo.swift */; };
 		A10000000000000000000012 /* TransactionSecurity.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000014 /* TransactionSecurity.swift */; };
+		A10000000000000000000013 /* SupportView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000015 /* SupportView.swift */; };
+		A10000000000000000000014 /* GrammarDataAiAssistantView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000016 /* GrammarDataAiAssistantView.swift */; };
 		A11000000000000000000001 /* GrammarDataApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000001 /* GrammarDataApp.swift */; };
 		A11000000000000000000002 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000002 /* Theme.swift */; };
 		A11000000000000000000003 /* APIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000003 /* APIClient.swift */; };
@@ -48,6 +50,8 @@
 		A20000000000000000000012 /* GrammarDataSound.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GrammarDataSound.swift; sourceTree = "<group>"; };
 		A20000000000000000000013 /* NetworkLogo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkLogo.swift; sourceTree = "<group>"; };
 		A20000000000000000000014 /* TransactionSecurity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransactionSecurity.swift; sourceTree = "<group>"; };
+		A20000000000000000000015 /* SupportView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SupportView.swift; sourceTree = "<group>"; };
+		A20000000000000000000016 /* GrammarDataAiAssistantView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GrammarDataAiAssistantView.swift; sourceTree = "<group>"; };
 		A30000000000000000000001 /* GRAMMAR DATA.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "GRAMMAR DATA.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		A30000000000000000000002 /* GRAMMAR DATA Vision.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "GRAMMAR DATA Vision.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -68,6 +72,8 @@
 				A20000000000000000000012 /* GrammarDataSound.swift */,
 				A20000000000000000000013 /* NetworkLogo.swift */,
 				A20000000000000000000014 /* TransactionSecurity.swift */,
+				A20000000000000000000015 /* SupportView.swift */,
+				A20000000000000000000016 /* GrammarDataAiAssistantView.swift */,
 			);
 			path = Sources;
 			sourceTree = "<group>";
@@ -182,6 +188,8 @@
 				A10000000000000000000010 /* GrammarDataSound.swift in Sources */,
 				A10000000000000000000011 /* NetworkLogo.swift in Sources */,
 				A10000000000000000000012 /* TransactionSecurity.swift in Sources */,
+				A10000000000000000000013 /* SupportView.swift in Sources */,
+				A10000000000000000000014 /* GrammarDataAiAssistantView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
