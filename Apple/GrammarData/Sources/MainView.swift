@@ -529,6 +529,12 @@ struct ServiceCard: View {
                 isDarkMode: dark
             )
 
+        case .developer:
+            DeveloperSiteView(
+                token: appState.token ?? "",
+                isDarkMode: dark
+            )
+
         default:
             ServiceView(
                 title: title,

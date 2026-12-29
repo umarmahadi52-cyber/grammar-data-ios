@@ -1,0 +1,22 @@
+GRAMMAR DATA iOS — Developer Site integration
+
+1. Add DeveloperSiteView.swift to:
+   Apple/GrammarData/Sources/
+   Make sure Xcode project target GrammarData includes the file (Codemagic must compile it).
+
+2. Open Apple/GrammarData/Sources/MainView.swift.
+
+3. In struct ServiceCard, add this property with the other stored properties:
+   @EnvironmentObject private var appState: AppState
+
+4. In ServiceCard's destinationView switch, add this case before default:
+   case .developer:
+       DeveloperSiteView(token: appState.token ?? "", isDarkMode: dark)
+
+5. Keep the existing default case unchanged. Save, commit, and push both files.
+
+This uses the Android endpoint and JSON keys:
+GET https://api.grammardata.com.ng/developer_platforms.php
+Authorization: Bearer <user token>
+
+Features: two-column grid, list view, pull-to-refresh, refresh button, loading/empty/error states, platform logos, type/description, and opens the platform URL.
