@@ -68,9 +68,12 @@ struct ChangeTransactionPINView: View {
             }
             .navigationTitle("Change Transaction PIN")
             .toolbar { ToolbarItem(placement: .topBarLeading) { Button("Close") { dismiss() } } }
-            .alert("GRAMMAR DATA", isPresented: $alert) {
-                Button("OK") { if message.localizedCaseInsensitiveContains("changed") { dismiss() } }
-            } message: { Text(message) }
+            .alert(
+                Text("GRAMMAR DATA"),
+                isPresented: $alert,
+                actions: { alertActions },
+                message: { Text(message) }
+            )
             .onChange(of: current) { value in current = String(value.filter(\.isNumber).prefix(4)) }
             .onChange(of: newPIN) { value in newPIN = String(value.filter(\.isNumber).prefix(4)) }
             .onChange(of: confirm) { value in confirm = String(value.filter(\.isNumber).prefix(4)) }
@@ -85,6 +88,16 @@ struct ChangeTransactionPINView: View {
         do { message = try await TransactionSecurityClient.changePIN(token: token, current: current, new: newPIN) }
         catch { message = error.localizedDescription }
         alert = true
+    }
+
+    private var alertActions: some View {
+        Button("OK", role: .cancel, action: dismissAfterAlert)
+    }
+
+    private func dismissAfterAlert() {
+        if message.localizedCaseInsensitiveContains("changed") {
+            dismiss()
+        }
     }
 }
 

@@ -134,6 +134,8 @@ struct ProfileView: View {
     }
 
     private var profileHeader: some View {
+        let name = appState.userName
+        let initial = String(name.trimmingCharacters(in: .whitespaces).prefix(1)).uppercased()
         VStack(spacing: 11) {
             PhotosPicker(selection: $selectedPhoto, matching: .images) {
                 ZStack(alignment: .bottomTrailing) {
@@ -143,7 +145,7 @@ struct ProfileView: View {
                         Circle()
                             .fill(.white)
                             .overlay(
-                                Text(String(appState.userName.trimmingCharacters(in: .whitespaces).prefix(1)).uppercased().isEmpty ? "G" : String(appState.userName.trimmingCharacters(in: .whitespaces).prefix(1)).uppercased())
+                                Text(initial.isEmpty ? "G" : initial)
                                     .font(.system(size: 35, weight: .heavy))
                                     .foregroundStyle(GDColor.deepTeal)
                             )
@@ -159,7 +161,7 @@ struct ProfileView: View {
             .buttonStyle(.plain)
 
             if isUploading { ProgressView("Uploading photo…").tint(.white) }
-            Text(appState.userName)
+            Text(name)
                 .font(.system(size: 21, weight: .bold))
                 .foregroundStyle(.white)
                 .lineLimit(1)
