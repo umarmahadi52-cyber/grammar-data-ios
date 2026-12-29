@@ -1,7 +1,6 @@
 import SwiftUI
 import UIKit
 import ContactsUI
-import AudioToolbox
 
 // MARK: - Buy Airtime
 
@@ -895,252 +894,30 @@ private struct AirtimeReceiptView: View {
     let isDarkMode: Bool
     let onDone: () -> Void
 
-    @State private var shareItems: [Any] = []
-    @State private var showShare = false
-
-    private var success: Bool { status.lowercased() == "successful" }
-    private var failed: Bool { status.lowercased() == "failed" }
-    private var statusTitle: String {
-        success ? "Purchase Successful" : (failed ? "Purchase Failed" : "Purchase Pending")
+    private var receipt: GDReceiptDetails {
+        let amountText = "₦\(amount.formatted())"
+        return GDReceiptDetails(
+            serviceType: "airtime",
+            status: status,
+            network: network.isEmpty ? "—" : network,
+            phone: phone.isEmpty ? "—" : phone,
+            plan: "Airtime \(amountText)",
+            validity: "—",
+            amount: amountText,
+            reference: reference.isEmpty ? "—" : reference,
+            date: date.formatted(date: .numeric, time: .standard),
+            message: message
+        )
     }
-    private var statusColor: Color {
-        success ? Color(red: 0.10, green: 0.68, blue: 0.42)
-            : (failed ? Color(red: 0.82, green: 0.20, blue: 0.20) : GDColor.warmAmber)
-    }
-    private var page: Color { isDarkMode ? GDColor.darkPage : Color.white }
-    private var ink: Color { isDarkMode ? .white : GDColor.ink }
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(spacing: 15) {
-                    Image(systemName: success ? "checkmark.circle.fill" : (failed ? "xmark.circle.fill" : "clock.fill"))
-                        .font(.system(size: 66))
-                        .foregroundStyle(statusColor)
-
-                    Text(statusTitle)
-                        .font(.system(size: 21, weight: .heavy))
-                        .foregroundStyle(statusColor)
-
-                    Text("GRAMMAR DATA")
-                        .font(.system(size: 12, weight: .heavy))
-                        .tracking(3)
-                        .foregroundStyle(GDColor.warmAmber)
-
-                    Text("AIRTIME PURCHASE RECEIPT")
-                        .font(.system(size: 10, weight: .bold))
-                        .tracking(1.5)
-                        .foregroundStyle(GDColor.muted)
-
-                    VStack(spacing: 12) {
-                        receiptRow("Status", statusTitle)
-                        Divider()
-                        receiptRow("Network", network)
-                        receiptRow("Phone Number", phone)
-                        receiptRow("Amount", "₦\(amount.formatted())")
-                        receiptRow("Reference", reference.isEmpty ? "—" : reference)
-                        receiptRow("Date", date.formatted(date: .abbreviated, time: .shortened))
-                    }
-                    .padding(16)
-                    .background(isDarkMode ? GDColor.darkCard : Color(red: 0.97, green: 0.98, blue: 0.98))
-                    .clipShape(RoundedRectangle(cornerRadius: 17))
-
-                    if !message.isEmpty {
-                        Text(message)
-                            .font(.system(size: 11))
-                            .foregroundStyle(ink.opacity(0.8))
-                            .multilineTextAlignment(.center)
-                    }
-
-                    HStack(spacing: 10) {
-                        Button {
-                            share(asPDF: false)
-                        } label: {
-                            Label("Share Image", systemImage: "photo")
-                                .font(.system(size: 12, weight: .bold))
-                                .frame(maxWidth: .infinity)
-                                .padding(13)
-                                .background(GDColor.deepTeal)
-                                .foregroundStyle(GDColor.warmAmber)
-                                .clipShape(RoundedRectangle(cornerRadius: 12))
-                        }
-
-                        Button {
-                            share(asPDF: true)
-                        } label: {
-                            Label("Share PDF", systemImage: "doc.richtext")
-                                .font(.system(size: 12, weight: .bold))
-                                .frame(maxWidth: .infinity)
-                                .padding(13)
-                                .background(GDColor.deepTeal)
-                                .foregroundStyle(GDColor.warmAmber)
-                                .clipShape(RoundedRectangle(cornerRadius: 12))
-                        }
-                    }
-
-                    Button("Done", action: onDone)
-                        .font(.system(size: 14, weight: .bold))
-                        .foregroundStyle(GDColor.deepTeal)
-                        .padding(.top, 3)
-                }
-                .padding(20)
-            }
-            .background(page.ignoresSafeArea())
-            .navigationTitle("Transaction Receipt")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button("Close", action: onDone)
-                }
-            }
-            .sheet(isPresented: $showShare) {
-                AirtimeShareSheet(items: shareItems)
-            }
-        }
+        GDReceiptView(
+            details: receipt,
+            isDarkMode: isDarkMode,
+            onDone: onDone,
+            onClose: onDone
+        )
     }
-
-    private func receiptRow(_ label: String, _ value: String) -> some View {
-        HStack(alignment: .top) {
-            Text(label)
-                .font(.system(size: 11))
-                .foregroundStyle(GDColor.muted)
-            Spacer(minLength: 12)
-            Text(value)
-                .font(.system(size: 11, weight: .semibold))
-                .foregroundStyle(ink)
-                .multilineTextAlignment(.trailing)
-                .textSelection(.enabled)
-        }
-    }
-
-    private func share(asPDF: Bool) {
-        let dateText = date.formatted(date: .abbreviated, time: .shortened)
-        let rows = [
-            ("Status", statusTitle),
-            ("Network", network),
-            ("Phone Number", phone),
-            ("Amount", "₦\(amount.formatted())"),
-            ("Reference", reference),
-            ("Date", dateText),
-            ("Message", message)
-        ]
-
-        if asPDF, let data = makePDF(rows: rows) {
-            let url = FileManager.default.temporaryDirectory
-                .appendingPathComponent("GrammarData-Airtime-Receipt.pdf")
-            do {
-                try data.write(to: url, options: .atomic)
-                shareItems = [url]
-                showShare = true
-            } catch { }
-        } else if let image = makeImage(rows: rows) {
-            shareItems = [image]
-            showShare = true
-        }
-    }
-
-    private func makeImage(rows: [(String, String)]) -> UIImage? {
-        let size = CGSize(width: 900, height: 1050)
-        let renderer = UIGraphicsImageRenderer(size: size)
-        return renderer.image { context in
-            UIColor.white.setFill()
-            context.fill(CGRect(origin: .zero, size: size))
-
-            let teal = UIColor(red: 0.09, green: 0.29, blue: 0.33, alpha: 1)
-            let gold = UIColor(red: 0.95, green: 0.68, blue: 0.33, alpha: 1)
-            let heading = "GRAMMAR DATA" as NSString
-            heading.draw(at: CGPoint(x: 70, y: 70), withAttributes: [
-                .font: UIFont.boldSystemFont(ofSize: 38), .foregroundColor: teal
-            ])
-            ("AIRTIME PURCHASE RECEIPT" as NSString).draw(at: CGPoint(x: 70, y: 125), withAttributes: [
-                .font: UIFont.boldSystemFont(ofSize: 22), .foregroundColor: gold
-            ])
-            (statusTitle as NSString).draw(at: CGPoint(x: 70, y: 195), withAttributes: [
-                .font: UIFont.boldSystemFont(ofSize: 32), .foregroundColor: success ? UIColor.systemGreen : (failed ? UIColor.systemRed : UIColor.systemOrange)
-            ])
-
-            var y: CGFloat = 290
-            for (label, value) in rows {
-                (label as NSString).draw(at: CGPoint(x: 70, y: y), withAttributes: [
-                    .font: UIFont.systemFont(ofSize: 19, weight: .medium),
-                    .foregroundColor: UIColor.gray
-                ])
-                (value as NSString).draw(
-                    in: CGRect(x: 340, y: y, width: 490, height: 58),
-                    withAttributes: [
-                        .font: UIFont.systemFont(ofSize: 19, weight: .semibold),
-                        .foregroundColor: UIColor.darkText,
-                        .paragraphStyle: {
-                            let p = NSMutableParagraphStyle()
-                            p.alignment = .right
-                            return p
-                        }()
-                    ]
-                )
-                y += 82
-            }
-            ("Thank you for using GRAMMAR DATA." as NSString).draw(at: CGPoint(x: 70, y: 930), withAttributes: [
-                .font: UIFont.systemFont(ofSize: 18, weight: .semibold), .foregroundColor: teal
-            ])
-        }
-    }
-
-    private func makePDF(rows: [(String, String)]) -> Data? {
-        let page = CGRect(x: 0, y: 0, width: 595, height: 842)
-        let renderer = UIGraphicsPDFRenderer(bounds: page)
-        return renderer.pdfData { context in
-            context.beginPage()
-            let teal = UIColor(red: 0.09, green: 0.29, blue: 0.33, alpha: 1)
-            let gold = UIColor(red: 0.95, green: 0.68, blue: 0.33, alpha: 1)
-
-            ("GRAMMAR DATA" as NSString).draw(at: CGPoint(x: 45, y: 55), withAttributes: [
-                .font: UIFont.boldSystemFont(ofSize: 27), .foregroundColor: teal
-            ])
-            ("AIRTIME PURCHASE RECEIPT" as NSString).draw(at: CGPoint(x: 45, y: 95), withAttributes: [
-                .font: UIFont.boldSystemFont(ofSize: 15), .foregroundColor: gold
-            ])
-            (statusTitle as NSString).draw(at: CGPoint(x: 45, y: 145), withAttributes: [
-                .font: UIFont.boldSystemFont(ofSize: 21),
-                .foregroundColor: success ? UIColor.systemGreen : (failed ? UIColor.systemRed : UIColor.systemOrange)
-            ])
-
-            var y: CGFloat = 210
-            for (label, value) in rows {
-                (label as NSString).draw(at: CGPoint(x: 45, y: y), withAttributes: [
-                    .font: UIFont.systemFont(ofSize: 11, weight: .medium),
-                    .foregroundColor: UIColor.gray
-                ])
-                (value as NSString).draw(
-                    in: CGRect(x: 190, y: y, width: 355, height: 42),
-                    withAttributes: [
-                        .font: UIFont.systemFont(ofSize: 11, weight: .semibold),
-                        .foregroundColor: UIColor.darkText,
-                        .paragraphStyle: {
-                            let p = NSMutableParagraphStyle()
-                            p.alignment = .right
-                            return p
-                        }()
-                    ]
-                )
-                y += 58
-            }
-            ("Thank you for using GRAMMAR DATA." as NSString).draw(at: CGPoint(x: 45, y: 770), withAttributes: [
-                .font: UIFont.systemFont(ofSize: 11, weight: .semibold), .foregroundColor: teal
-            ])
-        }
-    }
-}
-
-// MARK: - Share Sheet
-
-private struct AirtimeShareSheet: UIViewControllerRepresentable {
-    let items: [Any]
-
-    func makeUIViewController(context: Context) -> UIActivityViewController {
-        UIActivityViewController(activityItems: items, applicationActivities: nil)
-    }
-
-    func updateUIViewController(_ controller: UIActivityViewController, context: Context) {}
 }
 
 // MARK: - Contacts Picker

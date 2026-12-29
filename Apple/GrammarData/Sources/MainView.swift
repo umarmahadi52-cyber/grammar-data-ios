@@ -606,7 +606,6 @@ struct HistoryView: View {
     @State private var loading = false
     @State private var errorMessage = ""
     @State private var selectedTransaction: GDTransaction?
-    @State private var showingTransactionDetails = false
 
     private let filters = ["All", "Successful", "Pending", "Failed"]
 
@@ -660,10 +659,15 @@ struct HistoryView: View {
             .task {
                 await loadTransactions()
             }
-            .alert("Transaction Details", isPresented: $showingTransactionDetails) {
-                Button("Close", role: .cancel) {}
-            } message: {
-                Text(transactionDetails)
+            .sheet(item: $selectedTransaction) { transaction in
+                GDReceiptView(
+                    details: transaction.receiptDetails,
+                    isDarkMode: isDarkMode,
+                    onDone: { selectedTransaction = nil },
+                    onClose: { selectedTransaction = nil }
+                )
+                .presentationDetents([.large])
+                .presentationDragIndicator(.visible)
             }
         }
     }
@@ -753,7 +757,6 @@ struct HistoryView: View {
     private func transactionRow(_ transaction: GDTransaction) -> some View {
         Button {
             selectedTransaction = transaction
-            showingTransactionDetails = true
         } label: {
             HStack(spacing: 11) {
                 Image(systemName: "nairasign.circle.fill")
@@ -800,23 +803,6 @@ struct HistoryView: View {
 
     private var historyTextColor: Color {
         isDarkMode ? .white : GDColor.ink
-    }
-
-    private var transactionDetails: String {
-        guard let transaction = selectedTransaction else { return "" }
-        var details = [
-            "Type: \(transaction.description.isEmpty ? transaction.type : transaction.description)",
-            "Amount: ₦\(transaction.amount)",
-            "Status: \(transaction.status.capitalized)",
-            "Date: \(transaction.createdAt)",
-            "Reference: \(transaction.reference)"
-        ]
-        if !transaction.serviceNetwork.isEmpty { details.append("Network: \(transaction.serviceNetwork)") }
-        if !transaction.recipient.isEmpty { details.append("Recipient: \(transaction.recipient)") }
-        if !transaction.packageName.isEmpty { details.append("Plan: \(transaction.packageName)") }
-        if !transaction.dataSize.isEmpty { details.append("Data: \(transaction.dataSize)") }
-        if !transaction.validity.isEmpty { details.append("Validity: \(transaction.validity)") }
-        return details.joined(separator: "\n")
     }
 
     private func statusColor(_ status: String) -> Color {
@@ -900,6 +886,33 @@ private struct GDTransaction: Identifiable {
     let dataSize: String
     let validity: String
     let createdAt: String
+
+    var receiptDetails: GDReceiptDetails {
+        let isAirtime = "\(type) \(description) \(packageName)"
+            .localizedCaseInsensitiveContains("airtime")
+        let formattedAmount = amount.hasPrefix("₦") ? amount : "₦\(amount)"
+        let plan: String
+
+        if isAirtime {
+            plan = packageName.isEmpty ? "Airtime \(formattedAmount)" : packageName
+        } else {
+            let planParts = [dataSize, packageName].filter { !$0.isEmpty }
+            plan = planParts.isEmpty ? "—" : planParts.joined(separator: " • ")
+        }
+
+        return GDReceiptDetails(
+            serviceType: isAirtime ? "airtime" : "data",
+            status: status,
+            network: serviceNetwork.isEmpty ? "—" : serviceNetwork,
+            phone: recipient.isEmpty ? "—" : recipient,
+            plan: plan,
+            validity: validity.isEmpty ? "—" : validity,
+            amount: formattedAmount,
+            reference: reference,
+            date: createdAt.isEmpty ? "—" : createdAt,
+            message: ""
+        )
+    }
 }
 
 
