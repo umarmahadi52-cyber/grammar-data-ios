@@ -917,32 +917,7 @@ private struct GDTransaction: Identifiable {
 
 
 // MARK: - Support
-
-struct SupportView: View {
-    var body: some View {
-        NavigationStack {
-            List {
-                Button("AI Assistant") {}
-
-                Link(
-                    "Visit Website",
-                    destination: URL(string: "https://grammardata.com.ng")!
-                )
-
-                Link(
-                    "Terms of Service",
-                    destination: URL(string: "https://grammardata.com.ng/terms-of-service.html")!
-                )
-
-                Link(
-                    "Privacy Policy",
-                    destination: URL(string: "https://grammardata.com.ng/privacy-policy.html")!
-                )
-            }
-            .navigationTitle("Support")
-        }
-    }
-}
+// SupportView is implemented in SupportView.swift.
 
 
 // MARK: - Profile
