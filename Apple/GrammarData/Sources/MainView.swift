@@ -510,6 +510,9 @@ struct ServiceCard: View {
         case .airtime:
             BuyAirtimeView()
 
+        case .airtimeToCash:
+            AirtimeToCashView(isDarkMode: dark)
+
         default:
             ServiceView(
                 title: title,
