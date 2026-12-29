@@ -195,8 +195,8 @@ struct DeveloperSiteView: View {
     }
 
     @MainActor private func loadPlatforms() async {
-        guard !loading else { return }
-        loading = true; errorMessage = ""
+        loading = true
+        errorMessage = ""
         defer { loading = false }
         do {
             guard let url = URL(string: "https://api.grammardata.com.ng/developer_platforms.php") else {
