@@ -18,7 +18,7 @@ workflows:
 
           xcodebuild \
             -project "Apple/GrammarData.xcodeproj" \
-            -target "GrammarData-iOS" \
+            -scheme "GrammarData-iOS" \
             -configuration Release \
             -sdk iphoneos \
             CONFIGURATION_BUILD_DIR="$PWD/build/Build/Products/Release-iphoneos" \
@@ -32,7 +32,7 @@ workflows:
 
           xcodebuild \
             -project "Apple/GrammarData.xcodeproj" \
-            -target "GrammarData-iOS" \
+            -scheme "GrammarData-iOS" \
             -configuration Release \
             -sdk iphonesimulator \
             CONFIGURATION_BUILD_DIR="$SIMULATOR_BUILD_DIR" \

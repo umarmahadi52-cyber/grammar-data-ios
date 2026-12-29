@@ -26,8 +26,6 @@
 		A10000000000000000000017 /* ProfileApiClients.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000019 /* ProfileApiClients.swift */; };
 		A10000000000000000000018 /* VendorApiDocumentationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000020 /* VendorApiDocumentationView.swift */; };
 		A10000000000000000000019 /* AirtimeToCashView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000021 /* AirtimeToCashView.swift */; };
-		A10000000000000000000020 /* WatchEarnView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000022 /* WatchEarnView.swift */; };
-		A12000000000000000000001 /* GoogleMobileAds in Frameworks */ = {isa = PBXBuildFile; productRef = B20000000000000000000001 /* GoogleMobileAds */; };
 		A11000000000000000000001 /* GrammarDataApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000001 /* GrammarDataApp.swift */; };
 		A11000000000000000000002 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000002 /* Theme.swift */; };
 		A11000000000000000000003 /* APIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000003 /* APIClient.swift */; };
@@ -47,7 +45,8 @@
 		A11000000000000000000017 /* ProfileApiClients.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000019 /* ProfileApiClients.swift */; };
 		A11000000000000000000018 /* VendorApiDocumentationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000020 /* VendorApiDocumentationView.swift */; };
 		A11000000000000000000019 /* AirtimeToCashView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000021 /* AirtimeToCashView.swift */; };
-		A11000000000000000000020 /* WatchEarnView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000022 /* WatchEarnView.swift */; };
+		A10000000000000000000020 /* PriceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000022 /* PriceView.swift */; };
+		A11000000000000000000020 /* PriceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000022 /* PriceView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -72,9 +71,9 @@
 		A20000000000000000000019 /* ProfileApiClients.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileApiClients.swift; sourceTree = "<group>"; };
 		A20000000000000000000020 /* VendorApiDocumentationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VendorApiDocumentationView.swift; sourceTree = "<group>"; };
 		A20000000000000000000021 /* AirtimeToCashView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AirtimeToCashView.swift; sourceTree = "<group>"; };
-		A20000000000000000000022 /* WatchEarnView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchEarnView.swift; sourceTree = "<group>"; };
 		A30000000000000000000001 /* GRAMMAR DATA.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "GRAMMAR DATA.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		A30000000000000000000002 /* GRAMMAR DATA Vision.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "GRAMMAR DATA Vision.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		A20000000000000000000022 /* PriceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PriceView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -100,7 +99,7 @@
 				A20000000000000000000019 /* ProfileApiClients.swift */,
 				A20000000000000000000020 /* VendorApiDocumentationView.swift */,
 				A20000000000000000000021 /* AirtimeToCashView.swift */,
-				A20000000000000000000022 /* WatchEarnView.swift */,
+				A20000000000000000000022 /* PriceView.swift */,
 			);
 			path = Sources;
 			sourceTree = "<group>";
@@ -151,9 +150,6 @@
 			productName = "GRAMMAR DATA";
 			productReference = A30000000000000000000001 /* GRAMMAR DATA.app */;
 			productType = "com.apple.product-type.application";
-			packageProductDependencies = (
-				B20000000000000000000001 /* GoogleMobileAds */,
-			);
 		};
 		A50000000000000000000002 /* GrammarData-visionOS */ = {
 			isa = PBXNativeTarget;
@@ -198,9 +194,6 @@
 				A50000000000000000000001 /* GrammarData-iOS */,
 				A50000000000000000000002 /* GrammarData-visionOS */,
 			);
-			packageReferences = (
-				B10000000000000000000001 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */,
-			);
 		};
 /* End PBXProject section */
 
@@ -228,7 +221,7 @@
 				A10000000000000000000017 /* ProfileApiClients.swift in Sources */,
 				A10000000000000000000018 /* VendorApiDocumentationView.swift in Sources */,
 				A10000000000000000000019 /* AirtimeToCashView.swift in Sources */,
-				A10000000000000000000020 /* WatchEarnView.swift in Sources */,
+				A10000000000000000000020 /* PriceView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -255,7 +248,7 @@
 				A11000000000000000000017 /* ProfileApiClients.swift in Sources */,
 				A11000000000000000000018 /* VendorApiDocumentationView.swift in Sources */,
 				A11000000000000000000019 /* AirtimeToCashView.swift in Sources */,
-				A11000000000000000000020 /* WatchEarnView.swift in Sources */,
+				A11000000000000000000020 /* PriceView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -266,7 +259,6 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				A12000000000000000000001 /* GoogleMobileAds in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -444,25 +436,6 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
-
-/* Begin XCRemoteSwiftPackageReference section */
-		B10000000000000000000001 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/googleads/swift-package-manager-google-mobile-ads.git";
-			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 13.13.0;
-			};
-		};
-/* End XCRemoteSwiftPackageReference section */
-
-/* Begin XCSwiftPackageProductDependency section */
-		B20000000000000000000001 /* GoogleMobileAds */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = B10000000000000000000001 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */;
-			productName = GoogleMobileAds;
-		};
-/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = A80000000000000000000001 /* Project object */;
 }
