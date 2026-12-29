@@ -54,25 +54,69 @@ struct ChangeTransactionPINView: View {
 
     var body: some View {
         NavigationStack {
-            Form {
-                Section("Current PIN") { SecureField("4-digit current PIN", text: $current).keyboardType(.numberPad) }
-                Section("New PIN") {
-                    SecureField("4-digit new PIN", text: $newPIN).keyboardType(.numberPad)
-                    SecureField("Confirm new PIN", text: $confirm).keyboardType(.numberPad)
-                }
-                Button {
-                    Task { await submit() }
-                } label: {
-                    if busy { ProgressView() } else { Text("Update Transaction PIN").frame(maxWidth: .infinity) }
-                }.disabled(busy || current.count != 4 || newPIN.count != 4 || confirm.count != 4)
-            }
-            .navigationTitle("Change Transaction PIN")
-            .toolbar { ToolbarItem(placement: .topBarLeading) { Button("Close") { dismiss() } } }
-            .alert(isPresented: $alert, content: makePINAlert)
-            .onChange(of: current) { value in current = String(value.filter(\.isNumber).prefix(4)) }
-            .onChange(of: newPIN) { value in newPIN = String(value.filter(\.isNumber).prefix(4)) }
-            .onChange(of: confirm) { value in confirm = String(value.filter(\.isNumber).prefix(4)) }
+            pinForm
         }
+    }
+
+    private var pinForm: some View {
+        Form {
+            Section("Current PIN") {
+                SecureField("4-digit current PIN", text: $current)
+                    .keyboardType(.numberPad)
+            }
+            Section("New PIN") {
+                SecureField("4-digit new PIN", text: $newPIN)
+                    .keyboardType(.numberPad)
+                SecureField("Confirm new PIN", text: $confirm)
+                    .keyboardType(.numberPad)
+            }
+            Button(action: submitPINChange) {
+                if busy {
+                    ProgressView()
+                } else {
+                    Text("Update Transaction PIN")
+                        .frame(maxWidth: .infinity)
+                }
+            }
+            .disabled(busy || current.count != 4 || newPIN.count != 4 || confirm.count != 4)
+        }
+        .navigationTitle("Change Transaction PIN")
+        .toolbar { closeToolbar }
+        .alert(isPresented: $alert, content: makePINAlert)
+        .onChange(of: current, perform: updateCurrentPIN)
+        .onChange(of: newPIN, perform: updateNewPIN)
+        .onChange(of: confirm, perform: updateConfirmationPIN)
+    }
+
+    @ToolbarContentBuilder
+    private var closeToolbar: some ToolbarContent {
+        ToolbarItem(placement: .topBarLeading) {
+            Button("Close", action: closeView)
+        }
+    }
+
+    private func closeView() {
+        dismiss()
+    }
+
+    private func submitPINChange() {
+        Task { await submit() }
+    }
+
+    private func updateCurrentPIN(_ value: String) {
+        current = sanitizedPIN(value)
+    }
+
+    private func updateNewPIN(_ value: String) {
+        newPIN = sanitizedPIN(value)
+    }
+
+    private func updateConfirmationPIN(_ value: String) {
+        confirm = sanitizedPIN(value)
+    }
+
+    private func sanitizedPIN(_ value: String) -> String {
+        String(value.filter(\.isNumber).prefix(4))
     }
 
     private func submit() async {
