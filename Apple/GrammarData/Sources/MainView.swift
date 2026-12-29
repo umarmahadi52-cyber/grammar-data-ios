@@ -495,6 +495,9 @@ enum ServiceDestination: Hashable {
 // MARK: - Service Card
 
 struct ServiceCard: View {
+    @EnvironmentObject private var appState: AppState
+    @Environment(\.dismiss) private var dismiss
+
     let title: String
     let description: String
     let icon: String
@@ -512,6 +515,13 @@ struct ServiceCard: View {
 
         case .airtimeToCash:
             AirtimeToCashView(isDarkMode: dark)
+
+        case .pricing:
+            PriceView(
+                token: appState.token ?? "",
+                isDarkMode: dark,
+                onBack: { dismiss() }
+            )
 
         default:
             ServiceView(
