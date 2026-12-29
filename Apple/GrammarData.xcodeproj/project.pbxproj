@@ -33,6 +33,8 @@
 		A11000000000000000000010 /* GrammarDataSound.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000012 /* GrammarDataSound.swift */; };
 		A11000000000000000000011 /* NetworkLogo.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000013 /* NetworkLogo.swift */; };
 		A11000000000000000000012 /* TransactionSecurity.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000014 /* TransactionSecurity.swift */; };
+		A11000000000000000000013 /* SupportView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000015 /* SupportView.swift */; };
+		A11000000000000000000014 /* GrammarDataAiAssistantView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000016 /* GrammarDataAiAssistantView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -209,6 +211,8 @@
 				A11000000000000000000010 /* GrammarDataSound.swift in Sources */,
 				A11000000000000000000011 /* NetworkLogo.swift in Sources */,
 				A11000000000000000000012 /* TransactionSecurity.swift in Sources */,
+				A11000000000000000000013 /* SupportView.swift in Sources */,
+				A11000000000000000000014 /* GrammarDataAiAssistantView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
