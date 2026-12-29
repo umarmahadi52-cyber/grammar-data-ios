@@ -635,10 +635,9 @@ struct AirtimeToCashView: View {
             presentError("Could not prepare the WhatsApp message.")
             return
         }
-        openURL(url) { result in
-            if case .discarded = result {
-                presentError("Could not open WhatsApp.")
-            }
+        let result = openURL(url)
+        if case .discarded = result {
+            presentError("Could not open WhatsApp.")
         }
     }
 
@@ -648,10 +647,9 @@ struct AirtimeToCashView: View {
             presentError("This admin does not have a valid phone number.")
             return
         }
-        openURL(url) { result in
-            if case .discarded = result {
-                presentError("Could not open the phone dialer.")
-            }
+        let result = openURL(url)
+        if case .discarded = result {
+            presentError("Could not open the phone dialer.")
         }
     }
 
