@@ -233,6 +233,68 @@ enum TransactionSecurity {
         ]
     }
 
+    // MARK: Authorize Airtime Purchase
+
+    static func authorizeAirtimePurchase(
+        token: String,
+        network: String,
+        phone: String,
+        amount: Int,
+        requestReference: String
+    ) async throws -> [String: Any] {
+
+        let context = LAContext()
+
+        guard context.canEvaluatePolicy(
+            .deviceOwnerAuthenticationWithBiometrics,
+            error: nil
+        ) else {
+            throw SecurityError.biometricUnavailable
+        }
+
+        let apiNetwork = network.lowercased() == "t2" ? "9mobile" : network
+
+        let challengeResponse = try await post(
+            endpoint: "transaction_auth_challenge.php",
+            token: token,
+            body: [
+                "platform": "ios",
+                "service_type": "airtime",
+                "network": apiNetwork,
+                "phone": phone,
+                "amount": amount,
+                "request_ref": requestReference
+            ]
+        )
+
+        guard
+            let challengeRef = challengeResponse["challenge_ref"] as? String,
+            let challenge = challengeResponse["challenge"] as? String,
+            let signedPayload = challengeResponse["signed_payload"] as? String
+        else {
+            throw SecurityError.invalidServerResponse
+        }
+
+        try await authenticate(context: context)
+
+        guard let keyData = loadKey() else {
+            throw SecurityError.keyNotFound
+        }
+
+        let signature = try sign(
+            Data(signedPayload.utf8),
+            privateKeyData: keyData,
+            context: context
+        )
+
+        return [
+            "platform": "ios",
+            "challenge_ref": challengeRef,
+            "challenge": challenge,
+            "transaction_signature": signature.base64EncodedString()
+        ]
+    }
+
     // MARK: Face ID Authentication
 
     private static func authenticate(
