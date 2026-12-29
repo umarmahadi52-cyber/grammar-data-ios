@@ -47,6 +47,8 @@
 		A11000000000000000000019 /* AirtimeToCashView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000021 /* AirtimeToCashView.swift */; };
 		A10000000000000000000020 /* PriceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000022 /* PriceView.swift */; };
 		A11000000000000000000020 /* PriceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000022 /* PriceView.swift */; };
+		A10000000000000000000021 /* WatchEarnView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000023 /* WatchEarnView.swift */; };
+		A11000000000000000000021 /* WatchEarnView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000023 /* WatchEarnView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -74,6 +76,7 @@
 		A30000000000000000000001 /* GRAMMAR DATA.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "GRAMMAR DATA.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		A30000000000000000000002 /* GRAMMAR DATA Vision.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "GRAMMAR DATA Vision.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		A20000000000000000000022 /* PriceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PriceView.swift; sourceTree = "<group>"; };
+		A20000000000000000000023 /* WatchEarnView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchEarnView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -100,6 +103,7 @@
 				A20000000000000000000020 /* VendorApiDocumentationView.swift */,
 				A20000000000000000000021 /* AirtimeToCashView.swift */,
 				A20000000000000000000022 /* PriceView.swift */,
+				A20000000000000000000023 /* WatchEarnView.swift */,
 			);
 			path = Sources;
 			sourceTree = "<group>";
@@ -222,6 +226,7 @@
 				A10000000000000000000018 /* VendorApiDocumentationView.swift in Sources */,
 				A10000000000000000000019 /* AirtimeToCashView.swift in Sources */,
 				A10000000000000000000020 /* PriceView.swift in Sources */,
+				A10000000000000000000021 /* WatchEarnView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -249,6 +254,7 @@
 				A11000000000000000000018 /* VendorApiDocumentationView.swift in Sources */,
 				A11000000000000000000019 /* AirtimeToCashView.swift in Sources */,
 				A11000000000000000000020 /* PriceView.swift in Sources */,
+				A11000000000000000000021 /* WatchEarnView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
