@@ -523,6 +523,12 @@ struct ServiceCard: View {
                 onBack: { dismiss() }
             )
 
+        case .watchEarn:
+            WatchEarnView(
+                token: appState.token ?? "",
+                isDarkMode: dark
+            )
+
         default:
             ServiceView(
                 title: title,
