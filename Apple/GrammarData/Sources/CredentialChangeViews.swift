@@ -68,12 +68,7 @@ struct ChangeTransactionPINView: View {
             }
             .navigationTitle("Change Transaction PIN")
             .toolbar { ToolbarItem(placement: .topBarLeading) { Button("Close") { dismiss() } } }
-            .alert(
-                Text("GRAMMAR DATA"),
-                isPresented: $alert,
-                actions: { alertActions },
-                message: { Text(message) }
-            )
+            .alert(isPresented: $alert, content: makePINAlert)
             .onChange(of: current) { value in current = String(value.filter(\.isNumber).prefix(4)) }
             .onChange(of: newPIN) { value in newPIN = String(value.filter(\.isNumber).prefix(4)) }
             .onChange(of: confirm) { value in confirm = String(value.filter(\.isNumber).prefix(4)) }
@@ -90,8 +85,12 @@ struct ChangeTransactionPINView: View {
         alert = true
     }
 
-    private var alertActions: some View {
-        Button("OK", role: .cancel, action: dismissAfterAlert)
+    private func makePINAlert() -> Alert {
+        Alert(
+            title: Text("GRAMMAR DATA"),
+            message: Text(message),
+            dismissButton: .default(Text("OK"), action: dismissAfterAlert)
+        )
     }
 
     private func dismissAfterAlert() {

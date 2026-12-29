@@ -135,11 +135,12 @@ struct ProfileView: View {
 
     private var profileHeader: some View {
         let name = appState.userName
+        let imageURL = appState.profileImageURL
         let initial = String(name.trimmingCharacters(in: .whitespaces).prefix(1)).uppercased()
         VStack(spacing: 11) {
             PhotosPicker(selection: $selectedPhoto, matching: .images) {
                 ZStack(alignment: .bottomTrailing) {
-                    AsyncImage(url: URL(string: appState.profileImageURL)) { image in
+                    AsyncImage(url: URL(string: imageURL)) { image in
                         image.resizable().scaledToFill()
                     } placeholder: {
                         Circle()
