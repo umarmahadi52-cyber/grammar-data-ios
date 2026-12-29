@@ -21,6 +21,10 @@
 		A10000000000000000000012 /* TransactionSecurity.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000014 /* TransactionSecurity.swift */; };
 		A10000000000000000000013 /* SupportView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000015 /* SupportView.swift */; };
 		A10000000000000000000014 /* GrammarDataAiAssistantView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000016 /* GrammarDataAiAssistantView.swift */; };
+		A10000000000000000000015 /* ProfileView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000017 /* ProfileView.swift */; };
+		A10000000000000000000016 /* CredentialChangeViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000018 /* CredentialChangeViews.swift */; };
+		A10000000000000000000017 /* ProfileApiClients.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000019 /* ProfileApiClients.swift */; };
+		A10000000000000000000018 /* VendorApiDocumentationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000020 /* VendorApiDocumentationView.swift */; };
 		A11000000000000000000001 /* GrammarDataApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000001 /* GrammarDataApp.swift */; };
 		A11000000000000000000002 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000002 /* Theme.swift */; };
 		A11000000000000000000003 /* APIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000003 /* APIClient.swift */; };
@@ -35,6 +39,10 @@
 		A11000000000000000000012 /* TransactionSecurity.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000014 /* TransactionSecurity.swift */; };
 		A11000000000000000000013 /* SupportView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000015 /* SupportView.swift */; };
 		A11000000000000000000014 /* GrammarDataAiAssistantView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000016 /* GrammarDataAiAssistantView.swift */; };
+		A11000000000000000000015 /* ProfileView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000017 /* ProfileView.swift */; };
+		A11000000000000000000016 /* CredentialChangeViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000018 /* CredentialChangeViews.swift */; };
+		A11000000000000000000017 /* ProfileApiClients.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000019 /* ProfileApiClients.swift */; };
+		A11000000000000000000018 /* VendorApiDocumentationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000020 /* VendorApiDocumentationView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -54,6 +62,10 @@
 		A20000000000000000000014 /* TransactionSecurity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransactionSecurity.swift; sourceTree = "<group>"; };
 		A20000000000000000000015 /* SupportView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SupportView.swift; sourceTree = "<group>"; };
 		A20000000000000000000016 /* GrammarDataAiAssistantView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GrammarDataAiAssistantView.swift; sourceTree = "<group>"; };
+		A20000000000000000000017 /* ProfileView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileView.swift; sourceTree = "<group>"; };
+		A20000000000000000000018 /* CredentialChangeViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CredentialChangeViews.swift; sourceTree = "<group>"; };
+		A20000000000000000000019 /* ProfileApiClients.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileApiClients.swift; sourceTree = "<group>"; };
+		A20000000000000000000020 /* VendorApiDocumentationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VendorApiDocumentationView.swift; sourceTree = "<group>"; };
 		A30000000000000000000001 /* GRAMMAR DATA.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "GRAMMAR DATA.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		A30000000000000000000002 /* GRAMMAR DATA Vision.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "GRAMMAR DATA Vision.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -76,6 +88,10 @@
 				A20000000000000000000014 /* TransactionSecurity.swift */,
 				A20000000000000000000015 /* SupportView.swift */,
 				A20000000000000000000016 /* GrammarDataAiAssistantView.swift */,
+				A20000000000000000000017 /* ProfileView.swift */,
+				A20000000000000000000018 /* CredentialChangeViews.swift */,
+				A20000000000000000000019 /* ProfileApiClients.swift */,
+				A20000000000000000000020 /* VendorApiDocumentationView.swift */,
 			);
 			path = Sources;
 			sourceTree = "<group>";
@@ -192,6 +208,10 @@
 				A10000000000000000000012 /* TransactionSecurity.swift in Sources */,
 				A10000000000000000000013 /* SupportView.swift in Sources */,
 				A10000000000000000000014 /* GrammarDataAiAssistantView.swift in Sources */,
+				A10000000000000000000015 /* ProfileView.swift in Sources */,
+				A10000000000000000000016 /* CredentialChangeViews.swift in Sources */,
+				A10000000000000000000017 /* ProfileApiClients.swift in Sources */,
+				A10000000000000000000018 /* VendorApiDocumentationView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -213,6 +233,10 @@
 				A11000000000000000000012 /* TransactionSecurity.swift in Sources */,
 				A11000000000000000000013 /* SupportView.swift in Sources */,
 				A11000000000000000000014 /* GrammarDataAiAssistantView.swift in Sources */,
+				A11000000000000000000015 /* ProfileView.swift in Sources */,
+				A11000000000000000000016 /* CredentialChangeViews.swift in Sources */,
+				A11000000000000000000017 /* ProfileApiClients.swift in Sources */,
+				A11000000000000000000018 /* VendorApiDocumentationView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

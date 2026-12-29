@@ -71,9 +71,9 @@ struct ChangeTransactionPINView: View {
             .alert("GRAMMAR DATA", isPresented: $alert) {
                 Button("OK") { if message.localizedCaseInsensitiveContains("changed") { dismiss() } }
             } message: { Text(message) }
-            .onChange(of: current) { _, v in current = String(v.filter(\.isNumber).prefix(4)) }
-            .onChange(of: newPIN) { _, v in newPIN = String(v.filter(\.isNumber).prefix(4)) }
-            .onChange(of: confirm) { _, v in confirm = String(v.filter(\.isNumber).prefix(4)) }
+            .onChange(of: current) { value in current = String(value.filter(\.isNumber).prefix(4)) }
+            .onChange(of: newPIN) { value in newPIN = String(value.filter(\.isNumber).prefix(4)) }
+            .onChange(of: confirm) { value in confirm = String(value.filter(\.isNumber).prefix(4)) }
         }
     }
 

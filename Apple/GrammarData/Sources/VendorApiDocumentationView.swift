@@ -27,7 +27,8 @@ struct VendorApiDocumentationView: View {
                         .font(.footnote).foregroundStyle(.secondary)
                 }
                 Section("Endpoints") {
-                    ForEach(endpoints, id: \.1) { item in
+                    ForEach(endpoints.indices, id: \.self) { index in
+                        let item = endpoints[index]
                         VStack(alignment: .leading, spacing: 7) {
                             HStack {
                                 Text(item.0).font(.caption.bold()).foregroundStyle(.white)
