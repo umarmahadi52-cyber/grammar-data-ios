@@ -6,9 +6,6 @@ workflows:
 
     environment:
       xcode: latest
-      ios_signing:
-        distribution_type: app_store
-        bundle_identifier: com.mahadigrammar.grammardata.ios
       groups:
         - app_store_credentials
       vars:
@@ -19,9 +16,17 @@ workflows:
         script: |
           xcodebuild -list -project "Apple/GrammarData.xcodeproj"
 
+      - name: Initialize signing keychain
+        script: |
+          keychain initialize
+
       - name: Fetch Apple signing files
         script: |
           app-store-connect fetch-signing-files "$BUNDLE_ID" --type IOS_APP_STORE --create
+
+      - name: Install signing certificate
+        script: |
+          keychain add-certificates
 
       - name: Configure Xcode signing
         script: |
