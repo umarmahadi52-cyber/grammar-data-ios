@@ -8,17 +8,39 @@ struct RootView: View {
 
     @AppStorage("onboarding_completed")
     private var onboardingCompleted = false
+    @AppStorage("app_passcode_configured")
+    private var passcodeConfigured = false
+    @State private var isUnlocked = false
+    @State private var showingFaceIDSetup = false
 
     var body: some View {
         Group {
             if !onboardingCompleted {
-                OnboardingView {
-                    onboardingCompleted = true
-                }
+                OnboardingView { onboardingCompleted = true }
             } else if appState.token == nil {
                 AuthView()
+            } else if !passcodeConfigured || !AppPasscodeStore.isConfigured {
+                PasscodeSetupView {
+                    passcodeConfigured = true
+                    showingFaceIDSetup = true
+                }
+            } else if showingFaceIDSetup {
+                FaceIDSetupView {
+                    showingFaceIDSetup = false
+                    isUnlocked = true
+                }
+            } else if !isUnlocked {
+                PasscodeLockView { isUnlocked = true }
             } else {
                 MainView()
+            }
+        }
+        .onChange(of: appState.token) { token in
+            if token == nil {
+                isUnlocked = false
+                passcodeConfigured = AppPasscodeStore.isConfigured
+            } else {
+                isUnlocked = false
             }
         }
     }
