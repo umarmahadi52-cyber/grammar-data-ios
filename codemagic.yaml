@@ -6,14 +6,13 @@ workflows:
 
     environment:
       xcode: latest
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.mahadigrammar.grammardata.ios
       groups:
         - app_store_credentials
       vars:
         BUNDLE_ID: com.mahadigrammar.grammardata.ios
-
-    ios_signing:
-      distribution_type: app_store
-      bundle_identifier: com.mahadigrammar.grammardata.ios
 
     scripts:
       - name: Check Xcode project
